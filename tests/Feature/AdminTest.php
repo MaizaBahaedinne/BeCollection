@@ -32,9 +32,13 @@ class AdminTest extends TestCase
         $this->seed(DemoSeeder::class);
         Customer::create(['name' => 'Amal', 'phone' => '20123456']);
         $this->actingAs($this->user(Role::Admin));
-        $this->get('/admin')->assertOk()->assertSeeInOrder(['Ventes', 'For You', 'Catalogue', 'Magasins', 'Administration'])->assertSee('Mon profil')->assertSee('Changer le mot de passe');
+        $this->get('/admin')->assertOk()->assertSeeInOrder(['Ventes', 'For You', 'Catalogue', 'Magasins', 'Administration'])->assertSee('Mon profil')->assertSee('Mot de passe');
         $this->get('/admin/clients')->assertOk()->assertSee('Amal');
+    }
 
+    public function test_seller_sees_only_the_store_menu(): void
+    {
+        $this->seed(DemoSeeder::class);
         $this->actingAs($this->user(Role::Seller, Store::first()));
         $this->get('/admin')->assertOk()->assertDontSee('Catalogue')->assertDontSee('Prix For You');
         $this->get('/admin/clients')->assertForbidden();

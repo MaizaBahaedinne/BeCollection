@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Profile;
 use App\Filament\Support\InitialsAvatar;
 use Filament\Actions\Action;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -36,10 +37,11 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('img/logo-noir.png'))
             ->darkModeBrandLogo(asset('img/logo-blanc.png'))
             ->brandLogoHeight('3rem')
+            ->font('Alexandria', url: asset('css/fonts.css'), provider: LocalFontProvider::class)
             ->profile(Profile::class, isSimple: false)
             ->defaultAvatarProvider(InitialsAvatar::class)
             ->userMenuItems([
-                Action::make('password')->label('Changer le mot de passe')->icon(Heroicon::OutlinedKey)->url(fn () => Profile::getUrl().'#mot-de-passe'),
+                Action::make('password')->label('Mot de passe')->icon(Heroicon::OutlinedKey)->url(fn () => Profile::getUrl().'#mot-de-passe'),
                 Action::make('site')->label('Voir le site')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->url(fn () => url('/'), true),
             ])
             ->databaseNotifications()
@@ -48,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups(['Ventes', 'For You', 'Catalogue', 'Magasins', 'Administration'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.filemtime(public_path('css/admin.css')).'">'))
             ->colors([
-                'primary' => Color::Neutral,
+                'primary' => array_replace(Color::Neutral, [500 => 'oklch(0.37 0 0)', 600 => 'oklch(0 0 0)']),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

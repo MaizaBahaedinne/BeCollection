@@ -9,8 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\AbstractProvider;
 
 class GoogleController extends Controller
 {
@@ -38,7 +38,7 @@ class GoogleController extends Controller
 
         $auth->login($this->customer($google->getId(), Str::lower($google->getEmail()), $google->getName(), $locale), true);
 
-        return redirect()->intended(route('account', ['locale' => $locale]));
+        return redirect()->to(session()->pull('customer_intended', route('account', ['locale' => $locale])));
     }
 
     private function customer(string $id, string $email, ?string $name, string $locale): Customer
@@ -60,7 +60,7 @@ class GoogleController extends Controller
         });
     }
 
-    private function provider(): AbstractProvider
+    private function provider(): Provider
     {
         return Socialite::driver('google')->redirectUrl(url('/compte/google/retour'));
     }

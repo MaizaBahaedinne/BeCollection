@@ -53,7 +53,7 @@ class AccountController extends Controller
         RateLimiter::clear($key);
         $this->auth->login($customer, $request->boolean('remember'));
 
-        return redirect()->intended(route('account'));
+        return redirect()->to(session()->pull('customer_intended', route('account')));
     }
 
     public function registerForm(): View|RedirectResponse
@@ -76,7 +76,7 @@ class AccountController extends Controller
         }
         $this->auth->login($customer, true);
 
-        return redirect()->intended(route('account'))->with('status', $customer->email ? __('account.verify_sent') : null);
+        return redirect()->to(session()->pull('customer_intended', route('account')))->with('status', $customer->email ? __('account.verify_sent') : null);
     }
 
     public function logout(): RedirectResponse

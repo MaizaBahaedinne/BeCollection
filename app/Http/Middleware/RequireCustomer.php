@@ -11,6 +11,14 @@ class RequireCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        return Auth::guard('customer')->check() ? $next($request) : redirect()->guest(route('account.login'));
+        if (Auth::guard('customer')->check()) {
+            return $next($request);
+        }
+        if ($request->isMethod('GET')) {
+            // Clé à part : l'admin utilise déjà url.intended.
+            session(['customer_intended' => $request->fullUrl()]);
+        }
+
+        return redirect()->route('account.login');
     }
 }
