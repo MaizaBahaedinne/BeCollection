@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'latest' => 'Latest items',
+    'how' => 'Order here. Pay on delivery or in store.',
+    'tagline' => 'Tunisian streetwear for women, men and kids',
+    'meta' => 'Be Collection, a Tunisian streetwear brand. Order online, pay on delivery or collect in store.',
+    'audiences' => ['femme' => 'Women', 'homme' => 'Men', 'enfant' => 'Kids', 'accessoires' => 'Shoes and accessories'],
+    'accessories' => 'Accessories',
+    'home' => 'home', 'skip' => 'Skip to content', 'departments' => 'Departments', 'language' => 'Language', 'footer' => 'Footer',
+    'cart' => 'Cart', 'see_items' => 'See the items', 'items' => 'Items', 'all_items' => 'All items', 'everything' => 'All',
+    'categories' => 'Categories', 'no_items' => 'Nothing here for now.', 'sold_out' => 'Sold out', 'previous' => 'Previous page', 'next' => 'Next page',
+    'delivery_pickup' => 'Delivery and pickup', 'delivery' => 'Delivery', 'pickup' => 'Store pickup',
+    'delivery_text' => 'You pay in cash when your order arrives.',
+    'pickup_text' => 'You order online, then pay for and collect your items in store.',
+    'choose' => 'Choose your size', 'one_size' => 'One size', 'no_color' => 'Single style', 'quantity' => 'Quantity', 'add' => 'Add to cart',
+    'in_store' => 'In store:', 'added' => 'Item added to your cart.', 'choose_error' => 'Choose an available size.', 'max_stock' => ':count left in stock.',
+    'empty_cart' => 'Your cart is empty.', 'update' => 'Update', 'remove' => 'Remove', 'subtotal' => 'Items', 'shipping' => 'Delivery fee', 'total' => 'Total', 'free' => 'Free',
+    'checkout' => 'Checkout', 'mode' => 'How would you like to get your order?', 'store' => 'Store', 'no_pickup' => 'No store has all of these items. Choose delivery.',
+    'details' => 'Your details', 'name' => 'Full name', 'phone' => 'Phone', 'phone_help' => '8 digits. We call you to confirm the order.', 'email' => 'Email (optional)',
+    'governorate' => 'Governorate', 'city' => 'City', 'address' => 'Address', 'note' => 'Note for us (optional)', 'choose_one' => 'Choose',
+    'place_order' => 'Place order', 'summary' => 'Your order', 'total_delivery' => 'Total with delivery', 'total_pickup' => 'Total with store pickup',
+    'thanks' => 'Order received', 'order_number' => 'Order number', 'order_status' => 'Status', 'call' => 'We will call you to confirm it. Keep the address of this page: it shows the status of your order.', 'to_pay' => 'To pay in cash', 'pickup_at' => 'Collect here',
+    'stores' => 'Our stores', 'no_stores' => 'The list of stores is coming soon.', 'hours' => 'Opening hours', 'map' => 'See on the map',
+    'statuses' => ['new' => 'Received', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'shipped' => 'Shipped', 'completed' => 'Handed over', 'cancelled' => 'Cancelled', 'returned' => 'Returned'],
+    'errors' => ['cart' => 'The cart is empty or has an invalid quantity.', 'pickup' => 'This store does not offer pickup.', 'unavailable' => 'An item in your cart is no longer on sale.', 'stock' => 'Not enough stock for :name.', 'required' => 'This field is required.', 'phone' => 'Enter an 8-digit Tunisian number.', 'invalid' => 'Check this field.'],
+];

@@ -12,7 +12,7 @@ class Category extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['name' => 'array', 'is_active' => 'boolean'];
+    protected $casts = ['name' => 'array', 'is_active' => 'boolean', 'is_accessory' => 'boolean'];
 
     public function products(): HasMany
     {

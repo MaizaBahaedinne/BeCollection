@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'latest' => 'Derniers articles',
+    'how' => 'Commandez ici. Payez à la livraison ou en magasin.',
+    'tagline' => 'Streetwear tunisien pour femme, homme et enfant',
+    'meta' => 'Be Collection, marque tunisienne de streetwear. Commande en ligne, paiement à la livraison ou retrait en magasin.',
+    'audiences' => ['femme' => 'Femme', 'homme' => 'Homme', 'enfant' => 'Enfant', 'accessoires' => 'Chaussures et accessoires'],
+    'accessories' => 'Accessoires',
+    'home' => 'accueil', 'skip' => 'Aller au contenu', 'departments' => 'Rayons', 'language' => 'Langue', 'footer' => 'Pied de page',
+    'cart' => 'Panier', 'see_items' => 'Voir les articles', 'items' => 'Articles', 'all_items' => 'Tous les articles', 'everything' => 'Tout',
+    'categories' => 'Catégories', 'no_items' => 'Aucun article ici pour le moment.', 'sold_out' => 'Épuisé', 'previous' => 'Page précédente', 'next' => 'Page suivante',
+    'delivery_pickup' => 'Livraison et retrait', 'delivery' => 'Livraison', 'pickup' => 'Retrait en magasin',
+    'delivery_text' => 'Vous payez en espèces quand vous recevez votre commande.',
+    'pickup_text' => 'Vous commandez en ligne, puis vous payez et récupérez vos articles sur place.',
+    'choose' => 'Choisissez votre taille', 'one_size' => 'Taille unique', 'no_color' => 'Modèle unique', 'quantity' => 'Quantité', 'add' => 'Ajouter au panier',
+    'in_store' => 'En magasin :', 'added' => 'Article ajouté au panier.', 'choose_error' => 'Choisissez une taille disponible.', 'max_stock' => 'Il en reste :count en stock.',
+    'empty_cart' => 'Votre panier est vide.', 'update' => 'Mettre à jour', 'remove' => 'Retirer', 'subtotal' => 'Articles', 'shipping' => 'Frais de livraison', 'total' => 'Total', 'free' => 'Gratuit',
+    'checkout' => 'Commander', 'mode' => 'Comment voulez-vous recevoir votre commande ?', 'store' => 'Magasin', 'no_pickup' => 'Aucun magasin n’a tous ces articles. Choisissez la livraison.',
+    'details' => 'Vos coordonnées', 'name' => 'Nom et prénom', 'phone' => 'Téléphone', 'phone_help' => '8 chiffres. Nous vous appelons pour confirmer la commande.', 'email' => 'E-mail (facultatif)',
+    'governorate' => 'Gouvernorat', 'city' => 'Ville', 'address' => 'Adresse', 'note' => 'Note pour nous (facultatif)', 'choose_one' => 'Choisir',
+    'place_order' => 'Valider la commande', 'summary' => 'Votre commande', 'total_delivery' => 'Total avec livraison', 'total_pickup' => 'Total avec retrait en magasin',
+    'thanks' => 'Commande enregistrée', 'order_number' => 'Numéro de commande', 'order_status' => 'État', 'call' => 'Nous vous appelons pour la confirmer. Gardez l’adresse de cette page : elle affiche l’état de votre commande.', 'to_pay' => 'À payer en espèces', 'pickup_at' => 'À retirer ici',
+    'stores' => 'Nos magasins', 'no_stores' => 'La liste des magasins arrive bientôt.', 'hours' => 'Horaires', 'map' => 'Voir sur la carte',
+    'statuses' => ['new' => 'Reçue', 'confirmed' => 'Confirmée', 'ready' => 'Prête', 'shipped' => 'Expédiée', 'completed' => 'Remise', 'cancelled' => 'Annulée', 'returned' => 'Retournée'],
+    'errors' => ['cart' => 'Le panier est vide ou contient une quantité invalide.', 'pickup' => 'Ce magasin ne propose pas le retrait.', 'unavailable' => 'Un article du panier n’est plus en vente.', 'stock' => 'Stock insuffisant pour :name.', 'required' => 'Ce champ est obligatoire.', 'phone' => 'Entrez un numéro tunisien à 8 chiffres.', 'invalid' => 'Vérifiez ce champ.'],
+];

@@ -31,7 +31,7 @@ class DemoSeeder extends Seeder
         ];
 
         foreach ($items as $i => [$slug, $names, $name, $sizes]) {
-            $category = Category::create(['name' => array_combine(['fr', 'ar', 'en'], $names), 'slug' => $slug, 'position' => $i]);
+            $category = Category::create(['name' => array_combine(['fr', 'ar', 'en'], $names), 'slug' => $slug, 'position' => $i, 'is_accessory' => $i > 1]);
             $product = Product::create([
                 'category_id' => $category->id, 'name' => ['fr' => "$name (exemple)"], 'slug' => "$slug-exemple",
                 'audiences' => ['femme', 'homme'], 'price' => 1000, 'is_published' => true,

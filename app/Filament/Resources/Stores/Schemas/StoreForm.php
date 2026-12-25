@@ -19,6 +19,8 @@ class StoreForm
             TextInput::make('phone')->label('Téléphone')->tel()->maxLength(30),
             Textarea::make('opening_hours')->label('Horaires')->rows(4),
             Toggle::make('pickup_enabled')->label('Retrait en magasin possible')->default(true),
+            Toggle::make('ships_online')->label('Expédie les commandes en ligne')->default(true),
+            TextInput::make('position')->label('Priorité d’expédition')->helperText('Le plus petit nombre est servi en premier.')->integer()->minValue(0)->default(0)->required(),
             Toggle::make('is_active')->label('Magasin ouvert')->default(true),
         ]);
     }

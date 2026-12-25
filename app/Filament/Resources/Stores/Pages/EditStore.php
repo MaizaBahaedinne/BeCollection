@@ -13,7 +13,7 @@ class EditStore extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->visible(fn ($record) => ! $record->stockLevels()->exists()),
+            DeleteAction::make()->visible(fn ($record) => ! $record->movements()->exists()),
         ];
     }
 }

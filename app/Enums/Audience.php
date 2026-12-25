@@ -12,6 +12,6 @@ enum Audience: string implements HasLabel
 
     public function getLabel(): string
     {
-        return ucfirst($this->value);
+        return __('site.audiences.'.$this->value);
     }
 }

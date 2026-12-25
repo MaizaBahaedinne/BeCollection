@@ -35,9 +35,8 @@ class User extends Authenticatable implements FilamentUser
         return $this->belongsTo(Store::class);
     }
 
-    // Les responsables et vendeurs auront accès une fois leurs droits par magasin en place.
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === Role::Admin;
+        return $this->role === Role::Admin || ($this->role !== null && $this->store_id !== null);
     }
 }

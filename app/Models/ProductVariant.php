@@ -29,6 +29,12 @@ class ProductVariant extends Model
         });
     }
 
+    protected static function boot(): void
+    {
+        parent::boot();
+        static::created(fn (self $variant) => StockLevel::fillMissing(variantId: $variant->id));
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

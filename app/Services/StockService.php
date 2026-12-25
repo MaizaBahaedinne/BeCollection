@@ -39,6 +39,12 @@ class StockService
         });
     }
 
+    /** Entrée ou sortie liée à une commande. */
+    public function move(Store $store, ProductVariant $variant, int $change, string $reason, ?string $note = null): void
+    {
+        DB::transaction(fn () => $this->apply($this->lock($store, $variant), $change, $reason, $note));
+    }
+
     private function lock(Store $store, ProductVariant $variant): StockLevel
     {
         $keys = ['store_id' => $store->id, 'product_variant_id' => $variant->id];
