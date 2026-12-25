@@ -1,0 +1,2 @@
+# Le site se lance depuis public/. Rien ici ne doit être servi par Apache.
+Require all denied

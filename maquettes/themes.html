@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Be Collection : 3 propositions de thème</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@500;700&family=Readex+Pro:wght@300;400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{padding-bottom:84px;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+svg{display:block}
+.theme{display:none;min-height:100vh}
+.theme.on{display:block}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px clamp(18px,4vw,60px)}
+header nav{display:flex;gap:26px}
+.g{width:100%;height:100%}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.wrap{padding:80px clamp(18px,4vw,60px)}
+.p-info{display:flex;justify-content:space-between;gap:10px;padding-top:12px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#switch{position:fixed;z-index:50;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#111;border-radius:12px;font:500 14px Tajawal,sans-serif;max-width:calc(100vw - 20px)}
+#switch button{border:0;background:none;color:#fff;padding:11px 18px;border-radius:8px;white-space:nowrap}
+#switch button[aria-pressed=true]{background:#fff;color:#111}
+
+/* 1. LA PORTE */
+#t1{background:#f3f6f8;color:#0d2b52;font:400 16px/1.6 "Readex Pro",sans-serif}
+#t1 h1,#t1 h2,#t1 .logo{font-family:"Aref Ruqaa",serif;font-weight:700;line-height:1.1}
+#t1 .logo{font-size:28px}
+#t1 .hero{position:relative;height:min(76vh,680px);margin:0 clamp(18px,4vw,60px);overflow:hidden;background:#f2b632;border-radius:300px 300px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end}
+#t1 .hero .g{height:82%;align-self:end}
+#t1 .hero-txt{text-align:center;align-self:center;padding:40px 0;animation:up 1s 1.7s both}
+#t1 h1{font-size:clamp(38px,5vw,76px)}
+#t1 .btn{display:inline-block;margin-top:22px;background:#0d4fa0;color:#fff;padding:13px 26px;border-radius:30px 30px 4px 4px;transition:.3s}
+#t1 .btn:hover{background:#0d2b52;transform:translateY(-3px)}
+#t1 .door{position:absolute;inset:0 50% 0 0;background:#0d4fa0;z-index:2;transform-origin:left;animation:openL 1.7s .7s cubic-bezier(.7,0,.2,1) both}
+#t1 .door.r{inset:0 0 0 50%;transform-origin:right;animation-name:openR}
+#t1 .door::after{content:"";position:absolute;inset:9% 10%;background:radial-gradient(circle,#0d2b52 0 4px,transparent 5px) 0 0/34px 34px}
+#t1 .hero-wrap{perspective:1800px}
+@keyframes openL{to{transform:perspective(1800px) rotateY(-100deg)}}
+@keyframes openR{to{transform:perspective(1800px) rotateY(100deg)}}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+#t1 h2{font-size:clamp(30px,3.4vw,48px);margin-bottom:30px}
+#t1 .pic{aspect-ratio:3/4;background:#dbe6ef;border-radius:200px 200px 0 0;position:relative;overflow:hidden;color:#0d4fa0}
+#t1 .pic::before{content:"";position:absolute;inset:0;background:#f2b632;transform:translateY(101%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#t1 .card:hover .pic::before{transform:none}
+#t1 .pic .g{position:relative;padding:16% 8% 6%;transition:transform .6s}
+#t1 .card:hover .g{transform:scale(1.06)}
+#t1 .store{background:#0d2b52;color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#t1 .store h2{margin:0}
+
+/* 2. LE FIL */
+#t2{background:#f7dfe3;color:#3a1224;font:400 18px/1.55 Tajawal,sans-serif;position:relative}
+#t2 h1,#t2 h2,#t2 .logo{font-family:"El Messiri",sans-serif;font-weight:700;line-height:1.05}
+#t2 .logo{font-size:27px}
+#t2 #thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#t2 #thread path{fill:none;stroke:#d9261c;stroke-width:4;stroke-linecap:round}
+#t2 header,#t2 .in{position:relative;z-index:2}
+#t2 .hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;min-height:72vh;padding:0 clamp(18px,4vw,60px)}
+#t2 h1{font-size:clamp(46px,7.4vw,112px)}
+#t2 .hero p{max-width:34ch;margin:20px 0 28px}
+#t2 .hero .g{height:62vh;color:#3a1224}
+#t2 .stitch path{stroke-dasharray:7 6;fill:#fff;stroke:#3a1224;stroke-width:1.6;animation:stitch 16s linear infinite}
+@keyframes stitch{to{stroke-dashoffset:-260}}
+#t2 .btn{display:inline-block;border:2px dashed #d9261c;background:#fff;color:#a81710;font-weight:700;padding:13px 26px;transition:.25s}
+#t2 .btn:hover{background:#d9261c;color:#fff;border-style:solid}
+#t2 h2{font-size:clamp(32px,4vw,56px);margin-bottom:28px}
+#t2 .products{align-items:start}
+#t2 .card:nth-child(even){margin-top:64px}
+#t2 .pic{aspect-ratio:4/5;background:#fff;padding:9%;color:#3a1224;transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 0}
+#t2 .card:hover .pic{transform:rotate(-3deg)}
+#t2 .store{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#t2 .store>div{background:#fff;padding:30px}
+
+/* 3. LE PODIUM */
+#t3{--bg:#c9b6f2;--ink:#2b0f3a;--pop:#ff5a1f;background:var(--bg);color:var(--ink);font:400 16px/1.55 Alexandria,sans-serif;transition:background .7s,color .7s}
+#t3 .logo{font-weight:800;font-size:22px}
+#t3 .stage{position:relative;height:min(78vh,720px);overflow:hidden;display:grid;place-items:center}
+#t3 .word{position:absolute;white-space:nowrap;font-weight:800;font-size:25vw;line-height:1;color:var(--pop);transition:color .7s;animation:slideW .8s cubic-bezier(.2,.9,.2,1)}
+@keyframes slideW{from{transform:translateX(60vw)}}
+#t3 .look{position:relative;height:88%;width:min(480px,72vw);animation:drop .8s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{transform:translateY(-110%) rotate(8deg)}}
+#t3 .look .g{animation:sway 5s ease-in-out infinite;transform-origin:50% 0}
+@keyframes sway{50%{transform:rotate(2.4deg)}}
+#t3 .tabs{position:absolute;bottom:22px;left:clamp(18px,4vw,60px);right:clamp(18px,4vw,60px);display:flex;gap:8px;flex-wrap:wrap}
+#t3 .tabs button{border:2px solid var(--ink);background:none;color:var(--ink);padding:10px 18px;font-weight:600;transition:.2s}
+#t3 .tabs button[aria-pressed=true],#t3 .tabs button:hover{background:var(--ink);color:var(--bg)}
+#t3 .run{background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:15px 0;font-weight:600;transition:background .7s}
+#t3 .run div{display:inline-block;animation:run 24s linear infinite}
+#t3 .run span{margin-right:60px}
+@keyframes run{to{transform:translateX(-50%)}}
+#t3 h2{font-weight:800;font-size:clamp(28px,4vw,58px);line-height:1.05;margin-bottom:28px}
+#t3 .pic{aspect-ratio:3/4;background:#fff;color:var(--ink);padding:10%;position:relative;overflow:hidden}
+#t3 .pic .g{transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+#t3 .card:hover .g{transform:translateY(-7%) scale(1.05)}
+#t3 .add{position:absolute;inset:auto 0 0;border:0;background:var(--pop);color:#1d0a05;font-weight:600;padding:14px;transform:translateY(100%);transition:transform .3s}
+#t3 .card:hover .add,#t3 .add:focus-visible{transform:none}
+#t3 .store{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+#t3 .store h2{margin:0}
+
+@media(max-width:800px){
+ header nav{display:none}
+ .products{grid-template-columns:1fr 1fr;gap:14px}
+ .p-info{flex-direction:column;gap:0}
+ .store{grid-template-columns:1fr!important;gap:18px!important}
+ #t1 .hero{grid-template-columns:1fr;border-radius:200px 200px 0 0}
+ #t1 .hero{grid-template-rows:auto minmax(0,1fr)}
+ #t1 .hero .g{height:100%;padding-top:20px}
+ #t1 .hero .hero-txt~.g{display:none}
+ #t1 .hero-txt{order:-1}
+ #t1 .hero-txt{padding:60px 24px 0}
+ #t2 .hero{grid-template-columns:1fr;padding-top:30px}
+ #t2 .hero .g{height:44vh}
+ #t2 .card:nth-child(even){margin-top:30px}
+ #switch button{padding:11px 12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="robe" viewBox="0 0 200 300"><path d="M72 20 Q100 48 128 20 L144 30 Q136 72 134 104 Q168 200 182 276 Q100 298 18 276 Q32 200 66 104 Q64 72 56 30Z"/></symbol>
+<symbol id="chemise" viewBox="0 0 200 300"><path d="M76 42 L100 58 L124 42 L158 58 L190 172 L162 180 L146 118 L148 258 L52 258 L54 118 L38 180 L10 172 L42 58Z"/><path d="M100 58 V258" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></symbol>
+<symbol id="enfant" viewBox="0 0 200 300"><path d="M74 76 Q100 100 126 76 L172 100 L158 148 L138 140 L140 236 L60 236 L62 140 L42 148 L28 100Z"/><circle cx="100" cy="164" r="17" fill="#fff" fill-opacity=".7"/></symbol>
+<symbol id="sac" viewBox="0 0 200 300"><path d="M34 138 H166 L180 256 H20Z"/><path d="M66 140 Q66 62 100 62 Q134 62 134 140" fill="none" stroke="currentColor" stroke-width="9"/></symbol>
+</svg>
+
+<main id="t1" class="theme on">
+<header><a class="logo" href="#">Be Collection</a><nav><a href="#">Femme</a><a href="#">Homme</a><a href="#">Enfant</a><a href="#">Accessoires</a></nav><span>FR &nbsp; ع &nbsp; EN</span></header>
+<div class="hero-wrap"><section class="hero">
+<svg class="g" style="color:#0d4fa0" fill="currentColor"><use href="#robe"/></svg>
+<div class="hero-txt"><h1>Entrez dans la collection</h1><a class="btn" href="#">Voir les nouveautés</a></div>
+<svg class="g" style="color:#fff" fill="currentColor"><use href="#chemise"/></svg>
+<div class="door"></div><div class="door r"></div></section></div>
+<section class="wrap"><h2>Nouveautés</h2><div class="products" data-products></div></section>
+<section class="wrap store"><h2>Commandez en ligne, retirez en magasin</h2><p>Choisissez votre boutique : le site indique les tailles qui y sont disponibles. Vous payez à la livraison ou au retrait.</p></section>
+</main>
+
+<main id="t2" class="theme">
+<svg id="thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 9 C22 4 40 34 62 27 S104 28 90 41 S14 40 8 54 S60 62 88 70 S40 88 -2 95"/></svg>
+<header><a class="logo" href="#">Be Collection</a><nav><a href="#">Femme</a><a href="#">Homme</a><a href="#">Enfant</a><a href="#">Accessoires</a></nav><span>FR &nbsp; ع &nbsp; EN</span></header>
+<section class="hero"><div class="in"><h1>Suivez le fil</h1><p>Une pièce en appelle une autre. Composez votre tenue, du premier vêtement au dernier accessoire.</p><a class="btn" href="#">Composer ma tenue</a></div>
+<svg class="g in stitch" viewBox="0 0 200 300"><path d="M72 20 Q100 48 128 20 L144 30 Q136 72 134 104 Q168 200 182 276 Q100 298 18 276 Q32 200 66 104 Q64 72 56 30Z"/></svg></section>
+<section class="wrap in"><h2>À assortir</h2><div class="products" data-products></div></section>
+<section class="wrap in store"><h2>Votre boutique vous attend</h2><div>Réservez en ligne et retirez en magasin, ou faites-vous livrer et payez à la réception.</div></section>
+</main>
+
+<main id="t3" class="theme">
+<header><a class="logo" href="#">Be Collection</a><nav><a href="#">Nouveautés</a><a href="#">Boutiques</a><a href="#">Panier</a></nav><span>FR &nbsp; ع &nbsp; EN</span></header>
+<section class="stage"><div id="stage"></div><div class="tabs" id="tabs"></div></section>
+<div class="run" aria-hidden="true"><div id="run"></div></div>
+<section class="wrap"><h2>Sur le podium cette semaine</h2><div class="products" data-products data-add></div></section>
+<section class="wrap store"><h2>Repéré ici, essayé en magasin</h2><p>Vérifiez le stock de votre boutique, réservez votre taille et payez sur place. Ou recevez votre commande et payez à la livraison.</p></section>
+</main>
+
+<div id="switch" role="group" aria-label="Choisir une proposition">
+<button data-t="t1" aria-pressed="true">1. La Porte</button><button data-t="t2" aria-pressed="false">2. Le Fil</button><button data-t="t3" aria-pressed="false">3. Le Podium</button></div>
+
+<script>
+const items=[['robe','Robe exemple'],['chemise','Chemise exemple'],['enfant','T-shirt enfant exemple'],['sac','Sac exemple']];
+document.querySelectorAll('[data-products]').forEach(el=>{
+  el.innerHTML=items.map(([s,n])=>`<article class="card"><div class="pic"><svg class="g" fill="currentColor"><use href="#${s}"/></svg>${'add' in el.dataset?'<button class="add">Ajouter au panier</button>':''}</div><div class="p-info"><span>${n}</span><span>00,000 DT</span></div></article>`).join('');
+});
+// Podium : chaque univers change la couleur de la page
+const worlds=[['Femme','robe','#c9b6f2','#2b0f3a','#ff5a1f'],['Homme','chemise','#bfe3d0','#0c3327','#f7f04a'],['Enfant','enfant','#ffd23f','#3b1460','#ff7fb0'],['Sacs','sac','#ff9d84','#4a0d1e','#fff1df']];
+const t3=document.getElementById('t3'),tabs=document.getElementById('tabs'),stage=document.getElementById('stage');
+let cur=0,timer;
+stage.style.cssText='position:absolute;inset:0;display:grid;place-items:center';
+tabs.innerHTML=worlds.map((w,i)=>`<button data-i="${i}">${w[0]}</button>`).join('');
+function show(i){cur=i;const [n,s,b,k,p]=worlds[i];
+  t3.style.setProperty('--bg',b);t3.style.setProperty('--ink',k);t3.style.setProperty('--pop',p);
+  stage.innerHTML=`<div class="word" aria-hidden="true">${n}</div><div class="look"><svg class="g" fill="currentColor"><use href="#${s}"/></svg></div>`;
+  tabs.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function auto(){clearInterval(timer);if(!still&&t3.classList.contains('on'))timer=setInterval(()=>show((cur+1)%worlds.length),4500);}
+tabs.onclick=e=>{if(e.target.dataset.i){clearInterval(timer);show(+e.target.dataset.i);}};
+document.getElementById('run').innerHTML='<span>Paiement à la livraison</span><span>Retrait en magasin</span><span>Femme, homme, enfant</span><span>Chaussures et accessoires</span>'.repeat(4);
+// Fil : se déroule au défilement
+const path=document.querySelector('#thread path');const base=path.getAttribute('d'),tsvg=path.ownerSVGElement;let len=0;
+function layThread(){const w=tsvg.clientWidth,h=tsvg.clientHeight;if(!w)return;tsvg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  let k=0;path.setAttribute('d',base.replace(/-?\d+(\.\d+)?/g,n=>(n*(k++%2?h:w)/100).toFixed(1)));
+  len=path.getTotalLength();path.style.strokeDasharray=len;thread();}
+new ResizeObserver(layThread).observe(tsvg);
+function thread(){const h=document.documentElement.scrollHeight-innerHeight;path.style.strokeDashoffset=still?0:len*Math.max(0,.62-.62*(h>0?scrollY/h:1));}
+addEventListener('scroll',thread,{passive:true});
+function pick(id){if(!document.getElementById(id)?.classList.contains('theme'))id='t1';
+  document.querySelectorAll('.theme').forEach(x=>x.classList.toggle('on',x.id===id));
+  document.querySelectorAll('#switch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===id));
+  scrollTo(0,0);thread();show(0);auto();}
+document.getElementById('switch').onclick=e=>{if(e.target.dataset.t)pick(e.target.dataset.t);};
+document.querySelectorAll('.theme a').forEach(a=>a.onclick=e=>e.preventDefault());
+pick(new URLSearchParams(location.search).get('t')||'t1');
+</script>
+</body>
+</html>
