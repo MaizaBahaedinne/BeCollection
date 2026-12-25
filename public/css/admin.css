@@ -1,14 +1,12 @@
-/* Admin Be Collection : barre et menu détachés, noir et blanc. */
-:root{--radius-xs:0;--radius-sm:0;--radius-md:0;--radius-lg:0;--radius-xl:0;--radius-2xl:0;--gap:16px}
-.fi-body:not(:where(.dark,.dark *)){background:#ededed}
+/* Admin Be Collection : noir et blanc. */
+:root{--radius-xs:0;--radius-sm:0;--radius-md:0;--radius-lg:0;--radius-xl:0;--radius-2xl:0}
+.fi-body:not(:where(.dark,.dark *)){background:#f5f5f5}
 
 /* Barre du haut */
-.fi-topbar-ctn{padding:var(--gap) var(--gap) 0;overflow:visible;background:linear-gradient(#ededed 60%,#ededed00)}
-.dark .fi-topbar-ctn{background:none}
 .fi-topbar{background:#000!important;color:#fff;box-shadow:none;--tw-ring-shadow:0 0 #0000}
 .fi-topbar .fi-logo{filter:invert(1)}
 .dark .fi-topbar .fi-logo{filter:none}
-.dark .fi-topbar{border:1px solid #333}
+.dark .fi-topbar{border-bottom:1px solid #333}
 .fi-topbar>:not(.fi-dropdown-panel) .fi-icon-btn,.fi-topbar>.fi-icon-btn{color:#fff}
 .fi-topbar .fi-icon-btn:hover{background:#333}
 .fi-topbar .fi-dropdown-panel{color:#000}
@@ -17,8 +15,8 @@
 
 /* Menu */
 @media(min-width:1024px){
- .fi-body .fi-sidebar{position:sticky;top:calc(var(--topbar-height) + 2*var(--gap));height:calc(100dvh - var(--topbar-height) - 3*var(--gap));margin:var(--gap) 0 var(--gap) var(--gap);background:#fff}
- .dark .fi-body .fi-sidebar,.fi-body:where(.dark *) .fi-sidebar{background:var(--gray-900)}
+ .fi-body .fi-sidebar{background:#fff;border-inline-end:1px solid #ddd}
+ .fi-body:where(.dark *) .fi-sidebar{background:var(--gray-900);border-color:#333}
 }
 .fi-sidebar-nav{padding:16px;row-gap:12px}
 .fi-sidebar .fi-sidebar-item-btn{padding-block:6px}
