@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\CustomRequest;
+use App\Models\Mockup;
 use App\Models\Motif;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -30,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        foreach ([Category::class, Color::class, CustomRequest::class, Motif::class, Product::class, ProductImage::class, ProductVariant::class, Store::class, User::class] as $model) {
+        foreach ([Category::class, Color::class, CustomRequest::class, Mockup::class, Motif::class, Product::class, ProductImage::class, ProductVariant::class, Store::class, User::class] as $model) {
             Gate::policy($model, AdminOnlyPolicy::class);
         }
     }

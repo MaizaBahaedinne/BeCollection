@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Site;
 
 use App\Enums\CustomStatus;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\CustomRequest;
+use App\Models\Mockup;
 use App\Models\Motif;
-use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -20,36 +23,54 @@ class ForYouController extends Controller
 {
     public const FONTS = ['bloc', 'affiche', 'plume'];
 
+    public const SHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'bolt', 'ring', 'bar'];
+
     public function index(): View
     {
-        return view('site.for-you.index', ['products' => Product::customizable()->with(['images', 'category'])->latest('id')->get()]);
+        return view('site.for-you.index', ['mockups' => Mockup::where('is_active', true)->orderBy('position')->orderBy('id')->get()]);
     }
 
-    public function create(string $slug): View
+    public function create(Request $request, string $slug): View
     {
+        $mockup = $this->mockup($request, $slug);
+
         return view('site.for-you.create', [
-            'product' => $this->product($slug),
+            'mockup' => $mockup,
+            'colors' => $mockup->palette(),
             'motifs' => Motif::where('is_active', true)->orderBy('position')->orderBy('id')->get(),
         ]);
     }
 
-    public function store(Request $request, string $slug): RedirectResponse
+    public function store(Request $request, string $slug): JsonResponse
     {
-        $product = $this->product($slug);
-        $request->merge(['phone' => preg_replace('/^(00216|216)(?=\d{8}$)/', '', preg_replace('/\D/', '', (string) $request->input('phone')))]);
+        $mockup = $this->mockup($request, $slug);
+        $colors = $mockup->palette()->keyBy('id');
+        $layers = json_decode((string) $request->input('design'), true);
+        $request->merge([
+            'phone' => preg_replace('/^(00216|216)(?=\d{8}$)/', '', preg_replace('/\D/', '', (string) $request->input('phone'))),
+            'design' => is_array($layers) ? $layers : [],
+        ]);
 
         $data = $request->validate([
-            'variant_id' => ['required', Rule::in($product->variants->modelKeys())],
-            'side' => ['required', Rule::in($product->custom_shape->hasBack() ? ['front', 'back'] : ['front'])],
-            'text' => 'nullable|required_without_all:motif_id,image|string|max:30',
-            'font' => ['required', Rule::in(self::FONTS)],
-            'text_color' => 'required|regex:/^#[0-9a-fA-F]{6}$/',
-            'motif_id' => ['nullable', Rule::exists('motifs', 'id')->where('is_active', true)],
-            'image' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:10240|dimensions:max_width=12000,max_height=12000',
-            'rights' => 'exclude_without:image|accepted',
-            'x' => 'required|integer|between:0,100',
-            'y' => 'required|integer|between:0,100',
-            'width' => 'required|integer|between:20,100',
+            'color_id' => [$colors->isEmpty() ? 'nullable' : 'required', Rule::in($colors->keys())],
+            'size' => [$mockup->sizes ? 'required' : 'nullable', Rule::in($mockup->sizes ?? [])],
+            'images' => 'nullable|array|max:3',
+            'images.*' => 'file|image|mimes:jpg,jpeg,png,webp|max:10240|dimensions:max_width=12000,max_height=12000',
+            'rights' => 'exclude_without:images|accepted',
+            'design' => 'required|array|list|max:15',
+            'design.*.type' => 'required|in:text,image,motif,shape',
+            'design.*.side' => ['required', Rule::in($mockup->sides())],
+            'design.*.x' => 'required|integer|between:-500,1500',
+            'design.*.y' => 'required|integer|between:-500,4000',
+            'design.*.size' => 'required|integer|between:20,2000',
+            'design.*.angle' => 'required|integer|between:-180,180',
+            'design.*.ratio' => 'required_if:design.*.type,image,motif|numeric|between:0.02,50',
+            'design.*.color' => 'required_if:design.*.type,text,shape|regex:/^#[0-9a-fA-F]{6}$/',
+            'design.*.text' => 'required_if:design.*.type,text|string|max:40',
+            'design.*.font' => ['required_if:design.*.type,text', Rule::in(self::FONTS)],
+            'design.*.shape' => ['required_if:design.*.type,shape', Rule::in(self::SHAPES)],
+            'design.*.motif' => ['required_if:design.*.type,motif', 'integer', Rule::exists('motifs', 'id')->where('is_active', true)],
+            'design.*.file' => ['required_if:design.*.type,image', 'integer', 'min:0', 'max:'.(count($request->file('images', [])) - 1)],
             'quantity' => 'required|integer|between:1,500',
             'customer_name' => 'required|string|max:255',
             'phone' => ['required', 'regex:/^[2-9]\d{7}$/'],
@@ -57,42 +78,38 @@ class ForYouController extends Controller
             'city' => 'nullable|string|max:255',
             'note' => 'nullable|string|max:1000',
         ], [
-            'text.required_without_all' => __('site.foryou.errors.empty'),
-            'variant_id.*' => __('site.choose'),
-            'image.*' => __('site.foryou.errors.image'),
-            'image' => __('site.foryou.errors.image'),
+            'design.required' => __('site.foryou.errors.empty'),
+            'images.*' => __('site.foryou.errors.image'),
             'rights.accepted' => __('site.foryou.errors.rights'),
             'required' => __('site.errors.required'),
             'phone.regex' => __('site.errors.phone'),
             '*' => __('site.errors.invalid'),
         ]);
 
-        $variant = $product->variants->find($data['variant_id']);
-        $image = $request->file('image');
-        $motif = $image ? null : Motif::find($data['motif_id'] ?? null);
+        // Dossier privé : seul le lien secret de la demande donne accès aux photos du client.
+        $images = array_map(function ($file) {
+            $path = $file->store('for-you', 'local');
+            abort_if($path === false, 500);
 
-        // Dossier privé : seul le lien secret de la demande donne accès à la photo du client.
-        $path = $image?->store('for-you', 'local');
-        abort_if($path === false, 500);
+            return $path;
+        }, array_values($request->file('images', [])));
 
-        $custom = DB::transaction(function () use ($data, $product, $variant, $motif, $path) {
+        $color = $colors->get($data['color_id'] ?? null);
+        $custom = DB::transaction(function () use ($data, $mockup, $color, $images) {
             $custom = CustomRequest::create([
                 'token' => Str::random(40),
                 'status' => CustomStatus::New,
-                'product_variant_id' => $variant->id,
-                'product_name' => $product->t('name'),
-                'shape' => $product->custom_shape,
-                'color' => $variant->color?->t('name'),
-                'color_hex' => $variant->color?->hex,
-                'size' => $variant->size,
+                'product_name' => $mockup->t('name'),
+                'shape' => $mockup->shape,
+                'front_path' => $mockup->front_path,
+                'back_path' => $mockup->back_path,
+                'zone' => $mockup->zone,
+                'color' => $color?->t('name'),
+                'color_hex' => $color?->hex,
+                'size' => $data['size'] ?? null,
                 'quantity' => $data['quantity'],
-                'design' => [
-                    'side' => $data['side'], 'text' => $data['text'] ?? null, 'font' => $data['font'], 'color' => $data['text_color'],
-                    'x' => (int) $data['x'], 'y' => (int) $data['y'], 'width' => (int) $data['width'],
-                ],
-                'motif_name' => $motif?->t('name'),
-                'motif_path' => $motif?->path,
-                'image_path' => $path,
+                'design' => $this->clean($data['design']),
+                'images' => $images,
                 'customer_name' => $data['customer_name'],
                 'phone' => $data['phone'],
                 'email' => $data['email'] ?? null,
@@ -105,7 +122,24 @@ class ForYouController extends Controller
             return $custom;
         });
 
-        return redirect()->route('for-you.request', ['token' => $custom->token]);
+        return response()->json(['url' => route('for-you.request', ['token' => $custom->token])]);
+    }
+
+    /** Ne garde que les champs utiles et copie le motif : la demande ne change pas s'il est supprimé. */
+    private function clean(array $layers): array
+    {
+        $motifs = Motif::findMany(array_column($layers, 'motif'))->keyBy('id');
+
+        return array_map(function (array $layer) use ($motifs) {
+            $common = ['type' => $layer['type'], 'side' => $layer['side'], ...array_map(intval(...), Arr::only($layer, ['x', 'y', 'size', 'angle']))];
+
+            return $common + match ($layer['type']) {
+                'text' => Arr::only($layer, ['text', 'font', 'color']),
+                'shape' => Arr::only($layer, ['shape', 'color']),
+                'image' => ['file' => (int) $layer['file'], 'ratio' => (float) $layer['ratio']],
+                'motif' => ['path' => $motifs[$layer['motif']]->path, 'name' => $motifs[$layer['motif']]->t('name', 'fr'), 'ratio' => (float) $layer['ratio']],
+            };
+        }, $layers);
     }
 
     public function show(string $token): View
@@ -124,18 +158,20 @@ class ForYouController extends Controller
             : $back->withErrors(['answer' => __('site.foryou.errors.changed')]);
     }
 
-    public function image(string $token): StreamedResponse
+    public function image(string $token, int $index): StreamedResponse
     {
-        $path = CustomRequest::where('token', $token)->whereNotNull('image_path')->firstOrFail()->image_path;
+        $path = CustomRequest::where('token', $token)->firstOrFail()->images[$index] ?? abort(404);
         abort_unless(Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path, null, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, max-age=3600']);
     }
 
-    private function product(string $slug): Product
+    /** Une maquette fermée reste visible pour les administrateurs, qui la vérifient avant de l'ouvrir. */
+    private function mockup(Request $request, string $slug): Mockup
     {
-        return Product::customizable()
-            ->with(['category', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('id'), 'variants.color'])
-            ->where('slug', $slug)->firstOrFail();
+        $mockup = Mockup::where('slug', $slug)->firstOrFail();
+        abort_unless($mockup->is_active || $request->user()?->role === Role::Admin, 404);
+
+        return $mockup;
     }
 }

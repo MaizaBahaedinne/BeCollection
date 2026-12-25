@@ -98,14 +98,15 @@ class ViewCustomRequest extends ViewRecord
                 TextEntry::make('product_name')->label('Article'),
                 TextEntry::make('variant')->label('Déclinaison')->placeholder('Taille unique')->state(fn (CustomRequest $record) => collect([$record->color, $record->size])->filter()->join(', ')),
                 TextEntry::make('quantity')->label('Quantité'),
-                TextEntry::make('design.text')->label('Texte')->placeholder('Aucun')->copyable(),
-                TextEntry::make('design.font')->label('Police')->formatStateUsing(fn (string $state) => $fonts[$state] ?? $state),
-                TextEntry::make('design.color')->label('Couleur du texte')->copyable(),
-                TextEntry::make('design.side')->label('Côté')->formatStateUsing(fn (string $state) => $sides[$state] ?? $state),
-                TextEntry::make('visual')->label('Image')->placeholder('Aucune')->columnSpan(2)
-                    ->state(fn (CustomRequest $record) => $record->image_path ? 'Ouvrir le fichier du client' : $record->motif_name)
-                    ->url(fn (CustomRequest $record) => $record->visualUrl(), true),
-                TextEntry::make('page')->label('Aperçu')->state('Ouvrir la page du client')->url(fn (CustomRequest $record) => $record->url(), true),
+                TextEntry::make('elements')->label('Dessin')->columnSpanFull()->listWithLineBreaks()->copyable()->state(fn (CustomRequest $record) => array_map(fn (array $l) => $sides[$l['side']].' : '.match ($l['type']) {
+                    'text' => "texte « {$l['text']} », police {$fonts[$l['font']]}, couleur {$l['color']}",
+                    'shape' => "forme {$l['shape']}, couleur {$l['color']}",
+                    'motif' => "motif {$l['name']}",
+                    'image' => 'image '.($l['file'] + 1),
+                }, $record->design)),
+                TextEntry::make('files')->label('Fichiers du client')->placeholder('Aucun')->html()->state(fn (CustomRequest $record) => collect($record->images)->keys()
+                    ->map(fn (int $i) => '<a href="'.e($record->imageUrl($i)).'" target="_blank" rel="noopener" style="text-decoration:underline">Image '.($i + 1).'</a>')->join(', ') ?: null),
+                TextEntry::make('page')->label('Aperçu')->state('Voir le dessin sur la maquette')->url(fn (CustomRequest $record) => $record->url(), true),
             ]),
         ]);
     }

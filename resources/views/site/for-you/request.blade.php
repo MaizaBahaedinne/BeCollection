@@ -4,10 +4,15 @@
 @endphp
 <x-site.layout :title="__('site.foryou.request', ['number' => $custom->number])" :index="false">
 <x-slot:head><link rel="stylesheet" href="{{ asset('css/for-you.css') }}?v={{ filemtime(public_path('css/for-you.css')) }}"></x-slot:head>
+<x-site.mockups />
 <section class="for-you page">
 <h1>{{ __('site.foryou.request', ['number' => $custom->number]) }}</h1>
 <div class="preview">
-<x-site.art :shape="$custom->shape" :color="$custom->color_hex" :side="$custom->design['side']" :design="$custom->design" :visual="$custom->visualUrl()" />
+@foreach ($custom->sides() as $side)
+@if (count($custom->sides()) === 1 || collect($custom->design)->contains('side', $side))
+<x-site.stage :mockup="$custom" :color="$custom->color_hex" :side="$side" :layers="$custom->layers()" role="img" :aria-label="__('site.foryou.'.$side)" />
+@endif
+@endforeach
 <p>{{ __('site.foryou.preview_note') }}</p>
 </div>
 <div>
@@ -32,9 +37,6 @@
 <dl class="facts">
 <dt>{{ __('site.foryou.item') }}</dt><dd>{{ collect([$custom->product_name, $custom->color, $custom->size])->filter()->join(', ') }}</dd>
 <dt>{{ __('site.quantity') }}</dt><dd>{{ $custom->quantity }}</dd>
-<dt>{{ __('site.foryou.side') }}</dt><dd>{{ __('site.foryou.'.$custom->design['side']) }}</dd>
-@if ($custom->design['text'])<dt>{{ __('site.foryou.text') }}</dt><dd><bdi>{{ $custom->design['text'] }}</bdi></dd>@endif
-@if ($custom->motif_name)<dt>{{ __('site.foryou.motif') }}</dt><dd>{{ $custom->motif_name }}</dd>@endif
 </dl>
 </div>
 </section>

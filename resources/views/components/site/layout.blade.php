@@ -8,7 +8,7 @@
     $count = app(App\Services\Cart::class)->count();
     $departments = [...__('site.audiences'), 'accessoires' => __('site.accessories')];
     $languages = ['fr' => ['FR', 'Français'], 'ar' => ['ع', 'العربية'], 'en' => ['EN', 'English']];
-    $forYou = App\Models\Product::customizable()->exists();
+    $forYou = App\Models\Mockup::where('is_active', true)->exists();
     $shops = App\Models\Store::where('is_active', true)->orderBy('position')->orderBy('name')->limit(4)->get();
     $v = fn ($file) => asset($file).'?v='.filemtime(public_path($file));
 @endphp

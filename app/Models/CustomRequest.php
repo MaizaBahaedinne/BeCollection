@@ -2,17 +2,20 @@
 
 namespace App\Models;
 
-use App\Enums\CustomShape;
 use App\Enums\CustomStatus;
+use App\Enums\MockupShape;
+use App\Models\Concerns\HasMockup;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class CustomRequest extends Model
 {
+    use HasMockup;
+
     protected $guarded = [];
 
-    protected $casts = ['status' => CustomStatus::class, 'shape' => CustomShape::class, 'design' => 'array', 'deposit_paid_at' => 'datetime'];
+    protected $casts = ['status' => CustomStatus::class, 'shape' => MockupShape::class, 'design' => 'array', 'zone' => 'array', 'images' => 'array', 'deposit_paid_at' => 'datetime'];
 
     /** Page de suivi du client, dans sa langue. */
     public function url(): string
@@ -20,13 +23,19 @@ class CustomRequest extends Model
         return route('for-you.request', ['locale' => $this->locale, 'token' => $this->token]);
     }
 
-    public function visualUrl(): ?string
+    public function imageUrl(int $index): string
     {
-        return match (true) {
-            $this->image_path !== null => route('for-you.image', ['locale' => $this->locale, 'token' => $this->token]),
-            $this->motif_path !== null => Storage::disk('public')->url($this->motif_path),
-            default => null,
-        };
+        return route('for-you.image', ['locale' => $this->locale, 'token' => $this->token, 'index' => $index], false);
+    }
+
+    /** Éléments du dessin avec l'adresse de leur image. */
+    public function layers(): array
+    {
+        return array_map(fn (array $layer) => match ($layer['type']) {
+            'image' => [...$layer, 'src' => $this->imageUrl($layer['file'])],
+            'motif' => [...$layer, 'src' => Storage::disk('public')->url($layer['path'])],
+            default => $layer,
+        }, $this->design);
     }
 
     public function quote(int $price, int $deposit, ?string $reply): void

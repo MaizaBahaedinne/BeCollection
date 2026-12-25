@@ -28,7 +28,6 @@
 @else
 <p><b>{{ __('site.sold_out') }}</b></p>
 @endif
-@if ($product->custom_shape && $product->variants->isNotEmpty())<p><a class="u" href="{{ route('for-you.create', ['slug' => $product->slug]) }}">{{ __('site.foryou.this_item') }}</a></p>@endif
 @if ($product->t('description'))<div class="text">{!! nl2br(e($product->t('description'))) !!}</div>@endif
 <dl><dt>{{ __('site.delivery') }}</dt><dd>{{ __('site.delivery_text') }}</dd><dt>{{ __('site.pickup') }}</dt><dd>{{ __('site.pickup_text') }}</dd></dl>
 </div>

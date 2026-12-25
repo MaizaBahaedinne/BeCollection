@@ -2,20 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CustomShape;
 use App\Enums\CustomStatus;
 use App\Enums\Role;
 use App\Filament\Resources\CustomRequests\Pages\ViewCustomRequest;
+use App\Filament\Resources\Mockups\Pages\ManageMockups;
 use App\Filament\Resources\Motifs\Pages\ManageMotifs;
+use App\Models\Color;
 use App\Models\CustomRequest;
+use App\Models\Mockup;
 use App\Models\Motif;
-use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -23,28 +25,32 @@ class ForYouTest extends TestCase
 {
     use RefreshDatabase;
 
-    private Product $product;
-
     protected function setUp(): void
     {
         parent::setUp();
         Storage::fake('local');
         Storage::fake('public');
         $this->seed(DemoSeeder::class);
-        $this->product = Product::where('slug', 'hoodies-exemple')->firstOrFail();
-        $this->product->update(['custom_shape' => CustomShape::Hoodie]);
+        Mockup::where('slug', 'hoodie')->update(['is_active' => true]);
     }
 
-    private function input(array $extra = []): array
+    private function text(array $extra = []): array
     {
-        return [...['variant_id' => $this->product->variants()->first()->id, 'side' => 'back', 'text' => 'TUNIS', 'font' => 'affiche', 'text_color' => '#ffffff', 'x' => 40, 'y' => 60, 'width' => 80, 'quantity' => 2, 'customer_name' => 'Test', 'phone' => '+216 20 123 456'], ...$extra];
+        return [...['type' => 'text', 'side' => 'back', 'x' => 500, 'y' => 300, 'size' => 180, 'angle' => 10, 'text' => 'TUNIS', 'font' => 'affiche', 'color' => '#ffffff'], ...$extra];
     }
 
-    private function send(array $extra = []): CustomRequest
+    private function submit(array $layers, array $extra = [], string $slug = 'hoodie'): TestResponse
     {
-        $this->post('/fr/for-you/hoodies-exemple', $this->input($extra))->assertSessionHasNoErrors()->assertRedirect();
+        return $this->post("/fr/for-you/$slug", [...['color_id' => Color::first()->id, 'size' => 'M', 'design' => json_encode($layers), 'quantity' => 2, 'customer_name' => 'Test', 'phone' => '+216 20 123 456'], ...$extra], ['Accept' => 'application/json']);
+    }
 
-        return CustomRequest::latest('id')->firstOrFail();
+    private function send(array $layers = [], array $extra = []): CustomRequest
+    {
+        $response = $this->submit($layers ?: [$this->text()], $extra)->assertOk();
+        $custom = CustomRequest::latest('id')->firstOrFail();
+        $response->assertJson(['url' => url("/fr/for-you/demande/{$custom->token}")]);
+
+        return $custom;
     }
 
     private function login(Role $role): void
@@ -58,35 +64,51 @@ class ForYouTest extends TestCase
     {
         $custom = $this->send();
         foreach (['fr', 'ar', 'en'] as $locale) {
-            foreach (['', '/hoodies-exemple', "/demande/{$custom->token}"] as $path) {
+            foreach (['', '/hoodie', "/demande/{$custom->token}"] as $path) {
                 $this->get("/$locale/for-you$path")->assertOk()->assertDontSee('site.foryou');
             }
             $this->assertSame(array_keys(Arr::dot(__('site.foryou', [], 'fr'))), array_keys(Arr::dot(__('site.foryou', [], $locale))));
         }
-        $this->get('/fr/for-you/casquettes-exemple')->assertNotFound();
+        $this->get('/fr')->assertSee('/fr/for-you');
+        $this->get('/fr/for-you/pull')->assertNotFound();
+        $this->submit([$this->text()], [], 'pull')->assertNotFound();
+        Mockup::query()->update(['is_active' => true]);
+        foreach (Mockup::pluck('slug') as $slug) {
+            $this->get("/fr/for-you/$slug")->assertOk();
+        }
         $this->get('/fr/for-you/demande/autre')->assertNotFound();
     }
 
     public function test_bad_designs_are_refused(): void
     {
-        $url = '/fr/for-you/hoodies-exemple';
-        $this->post($url, $this->input(['text' => '']))->assertSessionHasErrors('text');
-        $this->post($url, $this->input(['variant_id' => 999]))->assertSessionHasErrors('variant_id');
-        $this->post($url, $this->input(['text_color' => 'red;x']))->assertSessionHasErrors('text_color');
-        $this->post($url, $this->input(['image' => UploadedFile::fake()->create('a.svg', 5, 'image/svg+xml'), 'rights' => 1]))->assertSessionHasErrors('image');
-        $this->post($url, $this->input(['image' => UploadedFile::fake()->image('a.png')]))->assertSessionHasErrors('rights');
+        $this->submit([])->assertJsonValidationErrors('design');
+        $this->submit([$this->text()], ['color_id' => 999])->assertJsonValidationErrors('color_id');
+        $this->submit([$this->text()], ['size' => 'XXXL'])->assertJsonValidationErrors('size');
+        $this->submit([$this->text(['color' => 'red;x'])])->assertJsonValidationErrors('design.0.color');
+        $this->submit([$this->text(['side' => 'sleeve'])])->assertJsonValidationErrors('design.0.side');
+        $this->submit([['type' => 'shape', 'shape' => 'other'] + $this->text()])->assertJsonValidationErrors('design.0.shape');
+        $image = ['type' => 'image', 'side' => 'front', 'x' => 1, 'y' => 1, 'size' => 300, 'angle' => 0, 'ratio' => 1, 'file' => 0];
+        $this->submit([$image])->assertJsonValidationErrors('design.0.file');
+        $this->submit([$image], ['images' => [UploadedFile::fake()->create('a.svg', 5, 'image/svg+xml')], 'rights' => 1])->assertJsonValidationErrors('images.0');
+        $this->submit([$image], ['images' => [UploadedFile::fake()->image('a.png')]])->assertJsonValidationErrors('rights');
         $this->assertSame(0, CustomRequest::count());
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
     public function test_customer_image_is_private(): void
     {
-        $custom = $this->send(['text' => '', 'image' => UploadedFile::fake()->image('moi.png', 50, 50), 'rights' => 1]);
-        Storage::disk('local')->assertExists($custom->image_path);
+        $image = ['type' => 'image', 'side' => 'front', 'x' => 500, 'y' => 200, 'size' => 300, 'angle' => 0, 'ratio' => 1.5, 'file' => 0, 'src' => 'https://exemple.test/x'];
+        $custom = $this->send([$image, $this->text(['text' => '<b>'])], ['images' => [UploadedFile::fake()->image('moi.png', 50, 50)], 'rights' => 1]);
+        $path = $custom->images[0];
+        Storage::disk('local')->assertExists($path);
         $this->assertSame([], Storage::disk('public')->allFiles());
-        $this->get("/fr/for-you/demande/{$custom->token}/image")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->get('/fr/for-you/demande/autre/image')->assertNotFound();
-        $this->get("/storage/{$custom->image_path}")->assertForbidden();
+        $this->assertArrayNotHasKey('src', $custom->design[0]);
+        $url = "/fr/for-you/demande/{$custom->token}";
+        $this->get($url)->assertOk()->assertDontSee('<b>"', false);
+        $this->get("$url/image/0")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get("$url/image/1")->assertNotFound();
+        $this->get('/fr/for-you/demande/autre/image/0')->assertNotFound();
+        $this->get("/storage/$path")->assertForbidden();
     }
 
     public function test_quote_is_accepted_then_made_after_deposit(): void
@@ -117,15 +139,35 @@ class ForYouTest extends TestCase
     public function test_request_keeps_its_motif_and_only_admins_manage(): void
     {
         $motif = Motif::create(['name' => ['fr' => 'Lion'], 'path' => 'motifs/lion.png']);
-        $custom = $this->send(['text' => '', 'motif_id' => $motif->id]);
+        $custom = $this->send([['type' => 'motif', 'motif' => $motif->id, 'side' => 'front', 'x' => 500, 'y' => 200, 'size' => 300, 'angle' => 0, 'ratio' => 1]]);
         $motif->delete();
-        $this->get("/fr/for-you/demande/{$custom->token}")->assertSee('motifs/lion.png');
+        $this->get("/fr/for-you/demande/{$custom->token}")->assertSee('lion.png');
 
         $this->login(Role::Admin);
         $this->get('/admin/for-you')->assertOk()->assertSee($custom->number);
+        $this->get("/admin/for-you/{$custom->id}")->assertOk()->assertSee('motif Lion');
         Livewire::test(ManageMotifs::class)->assertOk();
         $this->login(Role::Seller);
         $this->get('/admin/for-you')->assertForbidden();
+        $this->get('/admin/maquettes')->assertForbidden();
         $this->get("/admin/for-you/{$custom->id}")->assertForbidden();
+    }
+
+    public function test_admin_opens_drawn_and_photo_mockups(): void
+    {
+        $this->login(Role::Admin);
+        $this->get('/fr/for-you/pull')->assertOk();
+        Livewire::test(ManageMockups::class)
+            ->call('updateTableColumnState', 'is_active', (string) Mockup::where('slug', 'pull')->value('id'), true)
+            ->callAction('create', [
+                'name' => ['fr' => 'Veste photo'], 'shape' => null, 'front_path' => UploadedFile::fake()->image('veste.png', 400, 440),
+                'zone' => ['left' => 25, 'top' => 30, 'width' => 50, 'height' => 40], 'sizes' => ['M'], 'is_active' => true,
+            ])->assertHasNoActionErrors();
+        $photo = Mockup::where('slug', 'veste-photo')->firstOrFail();
+        $this->assertSame([25, 30, 50, 40], $photo->zoneFor('front'));
+        auth()->logout();
+        $this->get('/fr/for-you')->assertSee('Pull')->assertSee('Veste photo')->assertDontSee('Tote bag');
+        $this->submit([$this->text(['side' => 'front'])], ['color_id' => null], 'veste-photo')->assertOk();
+        $this->submit([$this->text(['side' => 'back'])], ['color_id' => null], 'veste-photo')->assertJsonValidationErrors('design.0.side');
     }
 }

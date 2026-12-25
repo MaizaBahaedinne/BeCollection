@@ -20,7 +20,7 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetLocale
     Route::get('/for-you', [ForYouController::class, 'index'])->name('for-you');
     Route::get('/for-you/demande/{token}', [ForYouController::class, 'show'])->name('for-you.request');
     Route::post('/for-you/demande/{token}', [ForYouController::class, 'answer'])->middleware('throttle:10,1,for-you-answer')->name('for-you.answer');
-    Route::get('/for-you/demande/{token}/image', [ForYouController::class, 'image'])->name('for-you.image');
+    Route::get('/for-you/demande/{token}/image/{index}', [ForYouController::class, 'image'])->whereNumber('index')->name('for-you.image');
     Route::get('/for-you/{slug}', [ForYouController::class, 'create'])->name('for-you.create');
     Route::post('/for-you/{slug}', [ForYouController::class, 'store'])->middleware('throttle:10,1,for-you')->block(20, 20)->name('for-you.store');
 
