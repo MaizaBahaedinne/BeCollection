@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Enums\Audience;
+use App\Enums\CustomShape;
 use App\Filament\Support\PriceInput;
 use App\Models\Category;
 use Filament\Forms\Components\CheckboxList;
@@ -49,6 +50,7 @@ class ProductForm
                 FileUpload::make('path')->label('Photo')->disk('public')->directory('produits')->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->required(),
                 TextInput::make('alt.fr')->label('Ce que montre la photo')->maxLength(255),
             ]),
+            Select::make('custom_shape')->label('For You')->options(CustomShape::class)->placeholder('Non personnalisable')->helperText('Choisissez la forme de l’article pour que les clients puissent le personnaliser.'),
             Toggle::make('is_published')->label('Publié sur le site')->default(false),
         ]);
     }

@@ -8,6 +8,7 @@
     $count = app(App\Services\Cart::class)->count();
     $departments = [...__('site.audiences'), 'accessoires' => __('site.accessories')];
     $languages = ['fr' => ['FR', 'Français'], 'ar' => ['ع', 'العربية'], 'en' => ['EN', 'English']];
+    $forYou = App\Models\Product::customizable()->exists();
     $shops = App\Models\Store::where('is_active', true)->orderBy('position')->orderBy('name')->limit(4)->get();
     $v = fn ($file) => asset($file).'?v='.filemtime(public_path($file));
 @endphp
@@ -30,6 +31,7 @@
 <link rel="icon" href="{{ asset('img/logo-b.png') }}">
 <link rel="stylesheet" href="{{ $v('css/fonts.css') }}">
 <link rel="stylesheet" href="{{ $v('css/site.css') }}">
+{{ $head ?? '' }}
 </head>
 <body>
 <a class="skip" href="#contenu">{{ __('site.skip') }}</a>
@@ -41,6 +43,7 @@
 @foreach ($departments as $d => $label)
 <a href="{{ route('department', ['department' => $d]) }}" @if ($route->parameter('department') === $d) aria-current="page" @endif>{{ $label }}</a>
 @endforeach
+@if ($forYou)<a href="{{ route('for-you') }}" lang="en" @if (str_starts_with($route->getName(), 'for-you')) aria-current="page" @endif>For You</a>@endif
 </nav>
 <div class="tools">
 <a class="icon" href="{{ route('stores') }}" aria-label="{{ __('site.stores') }}" title="{{ __('site.stores') }}"><svg aria-hidden="true"><use href="#i-pin"/></svg></a>
@@ -65,6 +68,7 @@
 @foreach ($departments as $d => $label)
 <li><a href="{{ route('department', ['department' => $d]) }}">{{ $label }}</a></li>
 @endforeach
+@if ($forYou)<li><a href="{{ route('for-you') }}" lang="en">For You</a></li>@endif
 <li><a href="{{ route('catalog') }}">{{ __('site.all_items') }}</a></li>
 </ul>
 </nav>

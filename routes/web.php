@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\CheckoutController;
+use App\Http\Controllers\Site\ForYouController;
 use App\Http\Controllers\Site\ShopController;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,13 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetLocale
     Route::get('/categorie/{slug}', [ShopController::class, 'category'])->name('category');
     Route::get('/article/{slug}', [ShopController::class, 'product'])->name('product');
     Route::get('/magasins', [ShopController::class, 'stores'])->name('stores');
+
+    Route::get('/for-you', [ForYouController::class, 'index'])->name('for-you');
+    Route::get('/for-you/demande/{token}', [ForYouController::class, 'show'])->name('for-you.request');
+    Route::post('/for-you/demande/{token}', [ForYouController::class, 'answer'])->middleware('throttle:10,1,for-you-answer')->name('for-you.answer');
+    Route::get('/for-you/demande/{token}/image', [ForYouController::class, 'image'])->name('for-you.image');
+    Route::get('/for-you/{slug}', [ForYouController::class, 'create'])->name('for-you.create');
+    Route::post('/for-you/{slug}', [ForYouController::class, 'store'])->middleware('throttle:10,1,for-you')->block(20, 20)->name('for-you.store');
 
     Route::get('/panier', [CartController::class, 'show'])->name('cart');
     Route::post('/panier', [CartController::class, 'add'])->name('cart.add');
