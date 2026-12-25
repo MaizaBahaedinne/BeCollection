@@ -21,6 +21,7 @@ return [
     'governorate' => 'Gouvernorat', 'city' => 'Ville', 'address' => 'Adresse', 'note' => 'Note pour nous (facultatif)', 'choose_one' => 'Choisir',
     'place_order' => 'Valider la commande', 'summary' => 'Votre commande', 'total_delivery' => 'Total avec livraison', 'total_pickup' => 'Total avec retrait en magasin',
     'thanks' => 'Commande enregistrée', 'order_number' => 'Numéro de commande', 'order_status' => 'État', 'call' => 'Nous vous appelons pour la confirmer. Gardez l’adresse de cette page : elle affiche l’état de votre commande.', 'to_pay' => 'À payer en espèces', 'pickup_at' => 'À retirer ici',
+    'menu' => 'Menu', 'find_store' => 'Adresses et horaires',
     'stores' => 'Nos magasins', 'no_stores' => 'La liste des magasins arrive bientôt.', 'hours' => 'Horaires', 'map' => 'Voir sur la carte',
     'statuses' => ['new' => 'Reçue', 'confirmed' => 'Confirmée', 'ready' => 'Prête', 'shipped' => 'Expédiée', 'completed' => 'Remise', 'cancelled' => 'Annulée', 'returned' => 'Retournée'],
     'errors' => ['cart' => 'Le panier est vide ou contient une quantité invalide.', 'pickup' => 'Ce magasin ne propose pas le retrait.', 'unavailable' => 'Un article du panier n’est plus en vente.', 'stock' => 'Stock insuffisant pour :name.', 'required' => 'Ce champ est obligatoire.', 'phone' => 'Entrez un numéro tunisien à 8 chiffres.', 'invalid' => 'Vérifiez ce champ.'],

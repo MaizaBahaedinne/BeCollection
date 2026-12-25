@@ -21,6 +21,7 @@ return [
     'governorate' => 'Governorate', 'city' => 'City', 'address' => 'Address', 'note' => 'Note for us (optional)', 'choose_one' => 'Choose',
     'place_order' => 'Place order', 'summary' => 'Your order', 'total_delivery' => 'Total with delivery', 'total_pickup' => 'Total with store pickup',
     'thanks' => 'Order received', 'order_number' => 'Order number', 'order_status' => 'Status', 'call' => 'We will call you to confirm it. Keep the address of this page: it shows the status of your order.', 'to_pay' => 'To pay in cash', 'pickup_at' => 'Collect here',
+    'menu' => 'Menu', 'find_store' => 'Addresses and opening hours',
     'stores' => 'Our stores', 'no_stores' => 'The list of stores is coming soon.', 'hours' => 'Opening hours', 'map' => 'See on the map',
     'statuses' => ['new' => 'Received', 'confirmed' => 'Confirmed', 'ready' => 'Ready', 'shipped' => 'Shipped', 'completed' => 'Handed over', 'cancelled' => 'Cancelled', 'returned' => 'Returned'],
     'errors' => ['cart' => 'The cart is empty or has an invalid quantity.', 'pickup' => 'This store does not offer pickup.', 'unavailable' => 'An item in your cart is no longer on sale.', 'stock' => 'Not enough stock for :name.', 'required' => 'This field is required.', 'phone' => 'Enter an 8-digit Tunisian number.', 'invalid' => 'Check this field.'],
