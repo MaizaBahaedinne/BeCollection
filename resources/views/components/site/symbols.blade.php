@@ -6,5 +6,6 @@
 <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6H21M3 12H21M3 18H21"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 22C8 17 5 13.500 5 9.500a7 7 0 0 1 14 0C19 13.500 16 17 12 22ZM12 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5Z"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18ZM3 12H21M12 3C6.500 8 6.500 16 12 21C17.500 16 17.500 8 12 3Z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9ZM3 21C3 17 7 15 12 15S21 17 21 21"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 8H20V21H4ZM8 11V7a4 4 0 0 1 8 0V11"/></symbol>
 </svg>

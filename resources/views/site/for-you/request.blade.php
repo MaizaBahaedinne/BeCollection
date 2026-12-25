@@ -38,6 +38,7 @@
 <dt>{{ __('site.foryou.item') }}</dt><dd>{{ collect([$custom->product_name, $custom->color, $custom->size])->filter()->join(', ') }}</dd>
 <dt>{{ __('site.quantity') }}</dt><dd>{{ $custom->quantity }}</dd>
 </dl>
+<x-site.claim type="custom" :record="$custom" />
 </div>
 </section>
 <script src="{{ asset('js/for-you.js') }}?v={{ filemtime(public_path('js/for-you.js')) }}" defer></script>

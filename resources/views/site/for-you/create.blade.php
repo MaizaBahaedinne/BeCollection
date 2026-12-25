@@ -73,10 +73,10 @@
 </fieldset>
 @endif
 <div class="field qty"><label for="quantity">{{ __('site.quantity') }}</label><input id="quantity" name="quantity" type="number" min="1" max="500" value="1" required><p id="quantity-info"></p></div>
-<x-site.field name="customer_name" :label="__('site.name')" autocomplete="name" maxlength="255" required />
-<x-site.field name="phone" :label="__('site.phone')" type="tel" autocomplete="tel" required :help="__('site.foryou.phone_help')" />
-<x-site.field name="email" :label="__('site.email')" type="email" autocomplete="email" />
-<x-site.field name="city" :label="__('site.city')" autocomplete="address-level2" maxlength="255" />
+<x-site.field name="customer_name" :value="$customer?->name" :label="__('site.name')" autocomplete="name" maxlength="255" required />
+<x-site.field name="phone" :value="$customer?->phone" :label="__('site.phone')" type="tel" autocomplete="tel" required :help="__('site.foryou.phone_help')" />
+<x-site.field name="email" :value="$customer?->email" :label="__('site.email')" type="email" autocomplete="email" />
+<x-site.field name="city" :value="$customer?->city" :label="__('site.city')" autocomplete="address-level2" maxlength="255" />
 <x-site.field name="note" :label="__('site.note')"><textarea id="note" name="note" rows="3" maxlength="1000"></textarea></x-site.field>
 <div class="field rights" hidden><label class="check"><input id="rights" type="checkbox" name="rights" value="1"><span>{{ __('site.foryou.rights') }}</span></label><p id="rights-info"></p></div>
 <p class="before">{{ __('site.foryou.before_send') }}</p>

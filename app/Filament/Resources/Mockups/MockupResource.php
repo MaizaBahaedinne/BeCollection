@@ -22,6 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class MockupResource extends Resource
 {
@@ -31,7 +32,11 @@ class MockupResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquare3Stack3d;
 
-    protected static ?int $navigationSort = 4;
+    protected static string|UnitEnum|null $navigationGroup = 'For You';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Maquettes';
 
     protected static ?string $modelLabel = 'maquette For You';
 

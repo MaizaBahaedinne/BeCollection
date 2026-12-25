@@ -8,6 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomRequest;
 use App\Models\Mockup;
 use App\Models\Motif;
+use App\Services\CustomerAuth;
+use App\Services\TeamNotifier;
+use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +24,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ForYouController extends Controller
 {
+    public function __construct(private CustomerAuth $auth, private TeamNotifier $team) {}
+
     public const FONTS = ['bloc', 'affiche', 'plume'];
 
     public const SHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'bolt', 'ring', 'bar'];
@@ -36,6 +41,7 @@ class ForYouController extends Controller
 
         return view('site.for-you.create', [
             'mockup' => $mockup,
+            'customer' => $this->auth->user(),
             'colors' => $mockup->palette(),
             'motifs' => Motif::where('is_active', true)->orderBy('position')->orderBy('id')->get(),
         ]);
@@ -47,7 +53,7 @@ class ForYouController extends Controller
         $colors = $mockup->palette()->keyBy('id');
         $layers = json_decode((string) $request->input('design'), true);
         $request->merge([
-            'phone' => preg_replace('/^(00216|216)(?=\d{8}$)/', '', preg_replace('/\D/', '', (string) $request->input('phone'))),
+            'phone' => Phone::normalize($request->input('phone')),
             'design' => is_array($layers) ? $layers : [],
         ]);
 
@@ -73,7 +79,7 @@ class ForYouController extends Controller
             'design.*.file' => ['required_if:design.*.type,image', 'integer', 'min:0', 'max:'.(count($request->file('images', [])) - 1)],
             'quantity' => 'required|integer|between:1,500',
             'customer_name' => 'required|string|max:255',
-            'phone' => ['required', 'regex:/^[2-9]\d{7}$/'],
+            'phone' => ['required', Phone::RULE],
             'email' => 'nullable|email|max:255',
             'city' => 'nullable|string|max:255',
             'note' => 'nullable|string|max:1000',
@@ -98,6 +104,7 @@ class ForYouController extends Controller
         $custom = DB::transaction(function () use ($data, $mockup, $color, $images) {
             $custom = CustomRequest::create([
                 'token' => Str::random(40),
+                'customer_id' => $this->auth->user()?->id,
                 'status' => CustomStatus::New,
                 'product_name' => $mockup->t('name'),
                 'shape' => $mockup->shape,
@@ -122,6 +129,8 @@ class ForYouController extends Controller
             return $custom;
         });
 
+        $this->team->custom($custom, 'Nouvelle demande');
+
         return response()->json(['url' => route('for-you.request', ['token' => $custom->token])]);
     }
 
@@ -144,7 +153,10 @@ class ForYouController extends Controller
 
     public function show(string $token): View
     {
-        return view('site.for-you.request', ['custom' => CustomRequest::where('token', $token)->firstOrFail()]);
+        $custom = CustomRequest::where('token', $token)->firstOrFail();
+        $this->auth->remember($custom);
+
+        return view('site.for-you.request', ['custom' => $custom]);
     }
 
     public function answer(Request $request, string $token): RedirectResponse
@@ -153,9 +165,13 @@ class ForYouController extends Controller
         $data = $request->validate(['answer' => 'required|in:accept,refuse', 'price' => 'required|integer', 'deposit' => 'required|integer']);
         $back = redirect()->route('for-you.request', ['token' => $token]);
 
-        return $custom->answer($data['answer'] === 'accept', (int) $data['price'], (int) $data['deposit'])
-            ? $back
-            : $back->withErrors(['answer' => __('site.foryou.errors.changed')]);
+        $accepts = $data['answer'] === 'accept';
+        if (! $custom->answer($accepts, (int) $data['price'], (int) $data['deposit'])) {
+            return $back->withErrors(['answer' => __('site.foryou.errors.changed')]);
+        }
+        $this->team->custom($custom, $accepts ? 'Prix accepté :' : 'Prix refusé :');
+
+        return $back;
     }
 
     public function image(string $token, int $index): StreamedResponse

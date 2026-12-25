@@ -1,8 +1,8 @@
-@props(['name', 'label', 'type' => 'text', 'help' => null])
+@props(['name', 'label', 'type' => 'text', 'help' => null, 'value' => null])
 <div class="field">
 <label for="{{ $name }}">{{ $label }}</label>
 @if ($slot->isEmpty())
-<input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ old($name) }}" {{ $attributes }} @if ($type === 'tel' || $type === 'email') dir="ltr" @endif @error($name) aria-invalid="true" @enderror aria-describedby="{{ $name }}-info">
+<input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $type === 'password' ? '' : old($name, $value) }}" {{ $attributes }} @if ($type === 'tel' || $type === 'email') dir="ltr" @endif @error($name) aria-invalid="true" @enderror aria-describedby="{{ $name }}-info">
 @else
 {{ $slot }}
 @endif

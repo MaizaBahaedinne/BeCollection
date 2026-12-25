@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 class StockLevelResource extends Resource
 {
@@ -18,7 +19,9 @@ class StockLevelResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static ?int $navigationSort = -1;
+    protected static string|UnitEnum|null $navigationGroup = 'Magasins';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'stock';
 

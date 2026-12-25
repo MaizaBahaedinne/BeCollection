@@ -12,6 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CustomRequestResource extends Resource
 {
@@ -21,7 +22,11 @@ class CustomRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaintBrush;
 
-    protected static ?int $navigationSort = -1;
+    protected static string|UnitEnum|null $navigationGroup = 'For You';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Demandes';
 
     protected static ?string $modelLabel = 'demande For You';
 

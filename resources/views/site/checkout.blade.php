@@ -14,13 +14,13 @@
 <x-site.field name="pickup_store_id" :label="__('site.store')"><select id="pickup_store_id" name="pickup_store_id"><option value="">{{ __('site.choose_one') }}</option>@foreach ($stores as $store)<option value="{{ $store->id }}" @selected(old('pickup_store_id') == $store->id)>{{ collect([$store->name, $store->city])->filter()->join(', ') }}</option>@endforeach</select></x-site.field>
 </div>
 <h2>{{ __('site.details') }}</h2>
-<x-site.field name="customer_name" :label="__('site.name')" autocomplete="name" maxlength="255" />
-<x-site.field name="phone" :label="__('site.phone')" type="tel" autocomplete="tel" :help="__('site.phone_help')" />
-<x-site.field name="email" :label="__('site.email')" type="email" autocomplete="email" />
+<x-site.field name="customer_name" :value="$customer?->name" :label="__('site.name')" autocomplete="name" maxlength="255" />
+<x-site.field name="phone" :value="$customer?->phone" :label="__('site.phone')" type="tel" autocomplete="tel" :help="__('site.phone_help')" />
+<x-site.field name="email" :value="$customer?->email" :label="__('site.email')" type="email" autocomplete="email" />
 <div class="if-delivery">
-<x-site.field name="governorate" :label="__('site.governorate')"><select id="governorate" name="governorate"><option value="">{{ __('site.choose_one') }}</option>@foreach ($governorates as $g)<option @selected(old('governorate') === $g)>{{ $g }}</option>@endforeach</select></x-site.field>
-<x-site.field name="city" :label="__('site.city')" autocomplete="address-level2" />
-<x-site.field name="address" :label="__('site.address')" autocomplete="street-address" />
+<x-site.field name="governorate" :label="__('site.governorate')"><select id="governorate" name="governorate"><option value="">{{ __('site.choose_one') }}</option>@foreach ($governorates as $g)<option @selected(old('governorate', $customer?->governorate) === $g)>{{ $g }}</option>@endforeach</select></x-site.field>
+<x-site.field name="city" :value="$customer?->city" :label="__('site.city')" autocomplete="address-level2" />
+<x-site.field name="address" :value="$customer?->address" :label="__('site.address')" autocomplete="street-address" />
 </div>
 <x-site.field name="note" :label="__('site.note')"><textarea id="note" name="note" rows="3" maxlength="1000">{{ old('note') }}</textarea></x-site.field>
 <button class="btn">{{ __('site.place_order') }}</button>

@@ -46,7 +46,7 @@
 @if ($forYou)<a href="{{ route('for-you') }}" lang="en" @if (str_starts_with($route->getName(), 'for-you')) aria-current="page" @endif>For You</a>@endif
 </nav>
 <div class="tools">
-<a class="icon" href="{{ route('stores') }}" aria-label="{{ __('site.stores') }}" title="{{ __('site.stores') }}"><svg aria-hidden="true"><use href="#i-pin"/></svg></a>
+<a class="icon pin" href="{{ route('stores') }}" aria-label="{{ __('site.stores') }}" title="{{ __('site.stores') }}"><svg aria-hidden="true"><use href="#i-pin"/></svg></a>
 <details class="langs">
 <summary class="icon" title="{{ __('site.language') }}"><svg aria-hidden="true"><use href="#i-globe"/></svg><span class="sr">{{ __('site.language') }} : </span>{{ $languages[$locale][0] }}</summary>
 <ul>
@@ -55,6 +55,7 @@
 @endforeach
 </ul>
 </details>
+<a class="icon" href="{{ route('account') }}" aria-label="{{ __('account.title') }}" title="{{ __('account.title') }}"><svg aria-hidden="true"><use href="#i-user"/></svg></a>
 <a class="icon" href="{{ route('cart') }}" aria-label="{{ __('site.cart') }} ({{ $count }})" title="{{ __('site.cart') }}"><svg aria-hidden="true"><use href="#i-bag"/></svg>@if ($count)<span>{{ $count }}</span>@endif</a>
 </div>
 </header>

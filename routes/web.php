@@ -1,15 +1,20 @@
 <?php
 
+use App\Http\Controllers\Site\AccountController;
 use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\CheckoutController;
 use App\Http\Controllers\Site\ForYouController;
+use App\Http\Controllers\Site\GoogleController;
 use App\Http\Controllers\Site\ShopController;
+use App\Http\Middleware\CheckCustomerSession;
+use App\Http\Middleware\RequireCustomer;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/fr');
+Route::get('/compte/google/retour', [GoogleController::class, 'callback'])->middleware('throttle:20,1,google');
 
-Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetLocale::class)->group(function () {
+Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware([SetLocale::class, CheckCustomerSession::class])->group(function () {
     Route::get('/', [ShopController::class, 'home'])->name('home');
     Route::get('/articles', [ShopController::class, 'catalog'])->name('catalog');
     Route::get('/rayon/{department}', [ShopController::class, 'department'])->whereIn('department', ['femme', 'homme', 'enfant', 'accessoires'])->name('department');
@@ -23,6 +28,28 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware(SetLocale
     Route::get('/for-you/demande/{token}/image/{index}', [ForYouController::class, 'image'])->whereNumber('index')->name('for-you.image');
     Route::get('/for-you/{slug}', [ForYouController::class, 'create'])->name('for-you.create');
     Route::post('/for-you/{slug}', [ForYouController::class, 'store'])->middleware('throttle:10,1,for-you')->block(20, 20)->name('for-you.store');
+
+    Route::controller(AccountController::class)->prefix('compte')->group(function () {
+        Route::get('/connexion', 'loginForm')->name('account.login');
+        Route::post('/connexion', 'login')->middleware('throttle:20,1,login');
+        Route::get('/inscription', 'registerForm')->name('account.register');
+        Route::post('/inscription', 'register')->middleware('throttle:10,1,register');
+        Route::get('/mot-de-passe', 'forgotForm')->name('account.forgot');
+        Route::post('/mot-de-passe', 'forgot')->middleware('throttle:3,1,forgot');
+        Route::get('/nouveau-mot-de-passe/{customer}', 'resetForm')->name('account.reset');
+        Route::post('/nouveau-mot-de-passe/{customer}', 'reset')->middleware('throttle:10,1,reset');
+        Route::get('/confirmer/{customer}', 'verify')->name('account.verify');
+        Route::get('/google', [GoogleController::class, 'redirect'])->name('account.google');
+
+        Route::middleware(RequireCustomer::class)->group(function () {
+            Route::get('/', 'show')->name('account');
+            Route::post('/', 'update')->name('account.update');
+            Route::post('/acces', 'updateLogin')->middleware('throttle:10,1,access')->name('account.access');
+            Route::post('/confirmer', 'resend')->middleware('throttle:3,1,resend')->name('account.resend');
+            Route::post('/deconnexion', 'logout')->name('account.logout');
+            Route::post('/ajouter/{type}/{token}', 'claim')->whereIn('type', ['order', 'custom'])->name('account.claim');
+        });
+    });
 
     Route::get('/panier', [CartController::class, 'show'])->name('cart');
     Route::post('/panier', [CartController::class, 'add'])->name('cart.add');

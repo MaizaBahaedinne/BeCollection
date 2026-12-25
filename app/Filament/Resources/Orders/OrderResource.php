@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 class OrderResource extends Resource
 {
@@ -17,7 +18,9 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static ?int $navigationSort = -2;
+    protected static string|UnitEnum|null $navigationGroup = 'Ventes';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'commande';
 

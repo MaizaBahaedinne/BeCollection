@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Profile;
+use App\Filament\Support\InitialsAvatar;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,12 +13,14 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -31,6 +36,17 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('img/logo-noir.png'))
             ->darkModeBrandLogo(asset('img/logo-blanc.png'))
             ->brandLogoHeight('3rem')
+            ->profile(Profile::class, isSimple: false)
+            ->defaultAvatarProvider(InitialsAvatar::class)
+            ->userMenuItems([
+                Action::make('password')->label('Changer le mot de passe')->icon(Heroicon::OutlinedKey)->url(fn () => Profile::getUrl().'#mot-de-passe'),
+                Action::make('site')->label('Voir le site')->icon(Heroicon::OutlinedArrowTopRightOnSquare)->url(fn () => url('/'), true),
+            ])
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups(['Ventes', 'For You', 'Catalogue', 'Magasins', 'Administration'])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.filemtime(public_path('css/admin.css')).'">'))
             ->colors([
                 'primary' => Color::Neutral,
             ])
@@ -40,9 +56,6 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

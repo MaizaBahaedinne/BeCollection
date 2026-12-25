@@ -16,6 +16,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class MotifResource extends Resource
 {
@@ -23,7 +24,11 @@ class MotifResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?int $navigationSort = 4;
+    protected static string|UnitEnum|null $navigationGroup = 'For You';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Motifs';
 
     protected static ?string $modelLabel = 'motif For You';
 
