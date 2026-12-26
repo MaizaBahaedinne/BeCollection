@@ -12,6 +12,7 @@ use App\Services\CustomerAuth;
 use App\Services\OrderService;
 use App\Services\TeamNotifier;
 use App\Support\Phone;
+use App\Support\Track;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -77,7 +78,7 @@ class CheckoutController extends Controller
         $this->cart->clear();
         $team->order($order);
 
-        return redirect()->route('order', ['token' => $order->token]);
+        return redirect()->route('order', ['token' => $order->token])->with('track', [Track::purchase($order)]);
     }
 
     public function order(string $token): View

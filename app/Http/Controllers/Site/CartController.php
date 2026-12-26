@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Services\Cart;
+use App\Support\Track;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -37,7 +38,10 @@ class CartController extends Controller
         }
         $this->cart->set($variant->id, $wanted);
 
-        return redirect()->route('cart')->with('message', __('site.added'));
+        return redirect()->route('cart')->with([
+            'message' => __('site.added'),
+            'track' => [Track::product('add_to_cart', $variant->product, $variant->finalPrice(), (int) $data['quantity'])],
+        ]);
     }
 
     public function update(Request $request, string $variant): RedirectResponse

@@ -177,7 +177,9 @@ footer{display:block;background:#000;color:#fff;border-top:3px solid #fff;paddin
 .foot{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:48px}
 footer h2{font-size:18px;font-weight:600;line-height:1.5;letter-spacing:0;text-transform:none;margin-bottom:16px}
 footer li,.foot p{margin-bottom:8px}
-.copy{margin-top:96px}
+.copy{margin-top:96px;display:flex;flex-wrap:wrap;gap:16px 48px}
+.copy ul{display:flex;flex-wrap:wrap;gap:8px 24px}
+.copy button{background:none;border:0;cursor:pointer}.copy button:hover{text-decoration:underline;text-underline-offset:6px}
 .be{position:relative;aspect-ratio:817/608;width:min(100%,320px);align-self:start}
 .be i{position:absolute}
 .b{--m:url(../img/logo-b.png);left:0;top:0;width:61.3%;height:98.8%}
@@ -259,3 +261,15 @@ footer li,.foot p{margin-bottom:8px}
  .row{grid-template-columns:1fr auto}.two{grid-template-columns:minmax(0,1fr)}
  .tools .pin{display:none}
 }
+
+/* Pages de texte */
+.prose>*{max-width:68ch}
+.prose h1{max-width:none;font-size:clamp(36px,6vw,88px)}
+.prose h2{font-size:24px;line-height:1.2;letter-spacing:0;text-transform:none;font-weight:800;margin:48px 0 16px}
+.prose p{margin-bottom:16px}
+
+/* Accord pour la mesure */
+.consent{position:fixed;z-index:8;inset:auto 0 0;background:#fff;border-top:3px solid #000;padding-block:24px;display:flex;flex-wrap:wrap;gap:16px 48px;align-items:center;justify-content:space-between}
+.consent[hidden]{display:none}
+.consent p{max-width:70ch}
+.consent div{display:flex;gap:8px}

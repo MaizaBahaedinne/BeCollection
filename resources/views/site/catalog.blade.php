@@ -1,4 +1,4 @@
-<x-site.layout :title="$title">
+<x-site.layout :title="$title" :description="__('pages.listing_meta', ['title' => $title])" :schema="[App\Support\Schema::breadcrumb(['Be Collection' => route('home'), $title => url()->current()])]">
 <section class="block page">
 <h1>{{ $title }}</h1>
 @if ($categories->isNotEmpty())

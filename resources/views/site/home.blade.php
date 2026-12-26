@@ -1,4 +1,4 @@
-<x-site.layout :over="true">
+<x-site.layout :over="true" :schema="[App\Support\Schema::organization(app(App\Services\Site::class)), App\Support\Schema::website()]">
 <nav class="wall" aria-label="{{ __('site.departments') }}">
 @foreach (['homme', 'femme', 'enfant', 'accessoires'] as $d)
 <a href="{{ route('department', ['department' => $d]) }}" @class(['open' => $loop->first])>

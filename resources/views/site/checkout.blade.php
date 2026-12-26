@@ -1,5 +1,5 @@
 @php($money = fn ($x) => App\Support\Money::format($x))
-<x-site.layout :title="__('site.checkout')" :index="false">
+<x-site.layout :title="__('site.checkout')" :index="false" :track="[App\Support\Track::event('begin_checkout', $subtotal, $items->map(fn ($i) => App\Support\Track::item($i->variant->product_id, $i->variant->product->t('name', 'fr'), $i->variant->finalPrice(), $i->quantity))->values()->all())]">
 <section class="checkout page">
 <form method="post" action="{{ route('checkout.store') }}" novalidate>
 @csrf
@@ -23,6 +23,7 @@
 <x-site.field name="address" :value="$customer?->address" :label="__('site.address')" autocomplete="street-address" />
 </div>
 <x-site.field name="note" :label="__('site.note')"><textarea id="note" name="note" rows="3" maxlength="1000">{{ old('note') }}</textarea></x-site.field>
+@if (app(App\Services\Site::class)->legalPublished())<p style="margin-bottom:24px">{{ __('pages.accept') }} <a class="u" href="{{ route('page', ['page' => 'conditions-de-vente']) }}" target="_blank">{{ __('pages.conditions-de-vente.title') }}</a></p>@endif
 <button class="btn">{{ __('site.place_order') }}</button>
 </form>
 <aside>

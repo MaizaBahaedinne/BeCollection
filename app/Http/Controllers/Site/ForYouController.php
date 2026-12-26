@@ -131,6 +131,8 @@ class ForYouController extends Controller
 
         $this->team->custom($custom, 'Nouvelle demande');
 
+        session()->flash('track', [['generate_lead', []]]);
+
         return response()->json(['url' => route('for-you.request', ['token' => $custom->token])]);
     }
 

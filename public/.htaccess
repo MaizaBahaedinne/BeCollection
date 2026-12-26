@@ -6,6 +6,13 @@ Require all granted
 
     RewriteEngine On
 
+    # Une seule adresse : https://www.becollection.tn (sauf la vérification des certificats)
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteCond %{HTTP_HOST} ^(www\.)?becollection\.tn$ [NC]
+    RewriteCond %{HTTPS} !=on [OR]
+    RewriteCond %{HTTP_HOST} ^becollection\.tn$ [NC]
+    RewriteRule ^ https://www.becollection.tn%{REQUEST_URI} [L,R=301,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

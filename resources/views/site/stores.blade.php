@@ -1,4 +1,4 @@
-<x-site.layout :title="__('site.stores')">
+<x-site.layout :title="__('site.stores')" :description="__('pages.stores_meta', ['stores' => $stores->map(fn ($s) => $s->city ?: $s->name)->unique()->join(', ')])" :schema="$stores->map(fn ($s) => App\Support\Schema::store($s))->all()">
 <section class="block page">
 <h1>{{ __('site.stores') }}</h1>
 @forelse ($stores as $store)

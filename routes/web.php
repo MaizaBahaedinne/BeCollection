@@ -5,6 +5,7 @@ use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\CheckoutController;
 use App\Http\Controllers\Site\ForYouController;
 use App\Http\Controllers\Site\GoogleController;
+use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\ShopController;
 use App\Http\Middleware\CheckCustomerSession;
 use App\Http\Middleware\RequireCustomer;
@@ -12,6 +13,8 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/fr');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap']);
+Route::get('/llms.txt', [PageController::class, 'llms']);
 Route::get('/compte/google/retour', [GoogleController::class, 'callback'])->middleware('throttle:20,1,google');
 
 Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware([SetLocale::class, CheckCustomerSession::class])->group(function () {
@@ -21,6 +24,9 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware([SetLocal
     Route::get('/categorie/{slug}', [ShopController::class, 'category'])->name('category');
     Route::get('/article/{slug}', [ShopController::class, 'product'])->name('product');
     Route::get('/magasins', [ShopController::class, 'stores'])->name('stores');
+
+    Route::get('/questions', [PageController::class, 'faq'])->name('faq');
+    Route::get('/infos/{page}', [PageController::class, 'legal'])->whereIn('page', PageController::LEGAL)->name('page');
 
     Route::get('/for-you', [ForYouController::class, 'index'])->name('for-you');
     Route::get('/for-you/demande/{token}', [ForYouController::class, 'show'])->name('for-you.request');

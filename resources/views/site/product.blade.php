@@ -1,4 +1,12 @@
-<x-site.layout :title="$product->t('seo_title') ?: $product->t('name')" :description="$product->t('seo_description') ?: Str::limit($product->t('description'), 160)">
+@php
+    use App\Support\Schema;
+    $name = $product->t('name');
+    $summary = $product->t('seo_description') ?: Str::limit($product->t('description'), 155) ?: __('pages.product_meta', ['name' => $name, 'price' => App\Support\Money::format($product->price)]);
+    $photo = $product->images->first();
+@endphp
+<x-site.layout :title="$product->t('seo_title') ?: $name" :description="$summary" type="product" :image="$photo ? url('/storage/'.$photo->path) : null"
+ :schema="[Schema::product($product, $available, app(App\Services\Site::class)), Schema::breadcrumb(['Be Collection' => route('home'), $product->category->t('name') => route('category', ['slug' => $product->category->slug]), $name => url()->current()])]"
+ :track="[App\Support\Track::product('view_item', $product, $product->price)]">
 <section class="product page">
 <div class="photos">
 @forelse ($product->images as $image)<x-site.picture :product="$product" :image="$image" :lazy="! $loop->first" />@empty<x-site.picture :product="$product" />@endforelse

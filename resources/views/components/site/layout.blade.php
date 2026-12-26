@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'index' => true, 'over' => false])
+@props(['title' => null, 'description' => null, 'index' => true, 'over' => false, 'image' => null, 'type' => 'website', 'schema' => [], 'track' => []])
 @php
     $locale = app()->getLocale();
     $route = request()->route();
@@ -10,6 +10,12 @@
     $languages = ['fr' => ['FR', 'Français'], 'ar' => ['ع', 'العربية'], 'en' => ['EN', 'English']];
     $forYou = App\Models\Mockup::where('is_active', true)->exists();
     $shops = App\Models\Store::where('is_active', true)->orderBy('position')->orderBy('name')->limit(4)->get();
+    $site = app(App\Services\Site::class);
+    // Pages dont l'adresse contient un secret.
+    $secret = in_array($route->getName(), ['order', 'for-you.request', 'account.reset'], true);
+    $tracking = $route->getName() === 'account.reset' ? null : array_filter(['meta' => $site->get('meta_pixel_id'), 'ga' => $site->get('ga4_id')]);
+    $heading = $title ? "$title | Be Collection" : 'Be Collection | '.__('site.tagline');
+    $summary = $description ?: __('site.meta');
     $v = fn ($file) => asset($file).'?v='.filemtime(public_path($file));
 @endphp
 <!DOCTYPE html>
@@ -17,18 +23,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ $title ? "$title | Be Collection" : 'Be Collection | '.__('site.tagline') }}</title>
-<meta name="description" content="{{ $description ?: __('site.meta') }}">
+<title>{{ $heading }}</title>
+<meta name="description" content="{{ $summary }}">
+@if ($secret)<meta name="referrer" content="origin">@endif
 @if ($index)
 <link rel="canonical" href="{{ $url($locale).$suffix }}">
 @foreach (['fr', 'ar', 'en'] as $l)
 <link rel="alternate" hreflang="{{ $l }}" href="{{ $url($l).$suffix }}">
 @endforeach
 <link rel="alternate" hreflang="x-default" href="{{ $url('fr').$suffix }}">
+<meta property="og:type" content="{{ $type }}">
+<meta property="og:site_name" content="Be Collection">
+<meta property="og:title" content="{{ $title ?: $heading }}">
+<meta property="og:description" content="{{ $summary }}">
+<meta property="og:url" content="{{ $url($locale).$suffix }}">
+<meta property="og:image" content="{{ $image ?: asset('img/partage.png') }}">
+<meta property="og:locale" content="{{ ['fr' => 'fr_FR', 'ar' => 'ar_TN', 'en' => 'en_US'][$locale] }}">
+<meta name="twitter:card" content="summary_large_image">
+@if ($schema)<script type="application/ld+json">{!! App\Support\Schema::script($schema) !!}</script>@endif
 @else
 <meta name="robots" content="noindex">
 @endif
-<link rel="icon" href="{{ asset('img/logo-b.png') }}">
+@if ($site->get('google_verification'))<meta name="google-site-verification" content="{{ $site->get('google_verification') }}">@endif
+@if ($site->get('meta_verification'))<meta name="facebook-domain-verification" content="{{ $site->get('meta_verification') }}">@endif
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('img/icone.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('img/icone.png') }}">
 <link rel="stylesheet" href="{{ $v('css/fonts.css') }}">
 <link rel="stylesheet" href="{{ $v('css/site.css') }}">
 {{ $head ?? '' }}
@@ -88,8 +107,33 @@
 <p>{{ __('site.pickup_text') }}</p>
 </div>
 </div>
-<p class="copy">© {{ now()->year }} Be Collection</p>
+<div class="copy">
+<p>© {{ now()->year }} Be Collection</p>
+<ul>
+<li><a href="{{ route('faq') }}">{{ __('pages.faq.title') }}</a></li>
+@if ($site->legalPublished())
+@foreach (App\Http\Controllers\Site\PageController::LEGAL as $legal)<li><a href="{{ route('page', ['page' => $legal]) }}">{{ __("pages.$legal.title") }}</a></li>@endforeach
+@endif
+@if ($tracking)<li><button type="button" id="consent-open">{{ __('pages.cookies.manage') }}</button></li>@endif
+</ul>
+@if ($site->get('contact_phone') || $site->get('contact_email'))
+<ul>
+@if ($site->get('contact_phone'))<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $site->get('contact_phone')) }}"><bdi dir="ltr">{{ $site->get('contact_phone') }}</bdi></a></li>@endif
+@if ($site->get('contact_email'))<li><a href="mailto:{{ $site->get('contact_email') }}">{{ $site->get('contact_email') }}</a></li>@endif
+</ul>
+@endif
+@php($social = array_filter(['Instagram' => $site->get('instagram'), 'Facebook' => $site->get('facebook'), 'TikTok' => $site->get('tiktok')]))
+@if ($social)<ul>@foreach ($social as $name => $link)<li><a href="{{ $link }}" rel="noopener">{{ $name }}</a></li>@endforeach</ul>@endif
+</div>
 </footer>
 <script src="{{ $v('js/site.js') }}" defer></script>
+@if ($tracking)
+<section id="consent" class="consent" aria-label="{{ __('pages.cookies.title') }}" hidden>
+<p>{{ __('pages.cookies.text') }} @if ($site->legalPublished())<a class="u" href="{{ route('page', ['page' => 'confidentialite']) }}">{{ __('pages.confidentialite.title') }}</a>@endif</p>
+<div><button type="button" class="btn alt" data-answer="no">{{ __('pages.cookies.no') }}</button><button type="button" class="btn alt" data-answer="yes">{{ __('pages.cookies.yes') }}</button></div>
+</section>
+<script type="application/json" id="tracking">{!! json_encode([...$tracking, 'private' => $secret, 'url' => $secret ? url("/$locale/suivi") : null, 'events' => [...$track, ...session('track', [])]], JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}</script>
+<script src="{{ $v('js/tracking.js') }}" defer></script>
+@endif
 </body>
 </html>

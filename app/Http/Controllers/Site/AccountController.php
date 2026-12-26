@@ -76,7 +76,7 @@ class AccountController extends Controller
         }
         $this->auth->login($customer, true);
 
-        return redirect()->to(session()->pull('customer_intended', route('account')))->with('status', $customer->email ? __('account.verify_sent') : null);
+        return redirect()->to(session()->pull('customer_intended', route('account')))->with('status', $customer->email ? __('account.verify_sent') : null)->with('track', [['sign_up', []]]);
     }
 
     public function logout(): RedirectResponse
