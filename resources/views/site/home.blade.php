@@ -2,7 +2,7 @@
 <nav class="wall" aria-label="{{ __('site.departments') }}">
 @foreach (['homme', 'femme', 'enfant', 'accessoires'] as $d)
 <a href="{{ route('department', ['department' => $d]) }}" @class(['open' => $loop->first])>
-<img src="{{ asset("img/exemple/$d.jpg") }}" alt="" @if (! $loop->first) loading="lazy" @else fetchpriority="high" @endif>
+<img src="{{ asset("img/accueil/$d.webp") }}" alt="" @if (! $loop->first) loading="lazy" @else fetchpriority="high" @endif>
 <span class="big">{{ $d === 'accessoires' ? __('site.accessories') : __("site.audiences.$d") }}</span>
 <span class="side" aria-hidden="true">{{ $d === 'accessoires' ? __('site.accessories') : __("site.audiences.$d") }}</span>
 </a>
