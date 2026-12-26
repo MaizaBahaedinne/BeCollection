@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use App\Services\Promotions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,20 @@ class Product extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true)->whereHas('category', fn (Builder $q) => $q->where('is_active', true));
+    }
+
+    /** Prix après la promotion en cours, s'il y en a une. */
+    public function reduced(?int $price = null): int
+    {
+        $price ??= $this->price;
+        $promotion = $this->promotion();
+
+        return $promotion ? Promotions::reduce($price, $promotion->percent) : $price;
+    }
+
+    public function promotion(): ?Promotion
+    {
+        return app(Promotions::class)->for($this);
     }
 
     public function category(): BelongsTo

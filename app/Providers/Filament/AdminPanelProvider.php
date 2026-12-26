@@ -47,7 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->sidebarCollapsibleOnDesktop()
-            ->navigationGroups(['Ventes', 'For You', 'Catalogue', 'Magasins', 'Administration'])
+            ->navigationGroups(['Ventes', 'For You', 'Catalogue', 'Promotions', 'Magasins', 'Administration'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.filemtime(public_path('css/admin.css')).'">'))
             ->colors([
                 'primary' => array_replace(Color::Neutral, [500 => 'oklch(0.37 0 0)', 600 => 'oklch(0 0 0)']),

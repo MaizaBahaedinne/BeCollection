@@ -9,6 +9,7 @@
     $departments = [...__('site.audiences'), 'accessoires' => __('site.accessories')];
     $languages = ['fr' => ['FR', 'Français'], 'ar' => ['ع', 'العربية'], 'en' => ['EN', 'English']];
     $forYou = App\Models\Mockup::where('is_active', true)->exists();
+    $promos = app(App\Services\Promotions::class)->any();
     $shops = App\Models\Store::where('is_active', true)->orderBy('position')->orderBy('name')->limit(4)->get();
     $site = app(App\Services\Site::class);
     // Pages dont l'adresse contient un secret.
@@ -62,6 +63,7 @@
 @foreach ($departments as $d => $label)
 <a href="{{ route('department', ['department' => $d]) }}" @if ($route->parameter('department') === $d) aria-current="page" @endif>{{ $label }}</a>
 @endforeach
+@if ($promos)<a href="{{ route('promotions') }}" @if ($route->getName() === 'promotions') aria-current="page" @endif>{{ __('promo.title') }}</a>@endif
 @if ($forYou)<a href="{{ route('for-you') }}" lang="en" @if (str_starts_with($route->getName(), 'for-you')) aria-current="page" @endif>For You</a>@endif
 </nav>
 <div class="tools">
@@ -88,6 +90,7 @@
 @foreach ($departments as $d => $label)
 <li><a href="{{ route('department', ['department' => $d]) }}">{{ $label }}</a></li>
 @endforeach
+@if ($promos)<li><a href="{{ route('promotions') }}">{{ __('promo.title') }}</a></li>@endif
 @if ($forYou)<li><a href="{{ route('for-you') }}" lang="en">For You</a></li>@endif
 <li><a href="{{ route('catalog') }}">{{ __('site.all_items') }}</a></li>
 </ul>

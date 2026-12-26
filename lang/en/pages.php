@@ -36,7 +36,7 @@ return [
         'title' => 'Terms of sale',
         'sections' => [
             ['The seller', ['This site belongs to :company_name, tax ID :tax_id.', 'Address: :company_address.', 'Phone: :contact_phone. E-mail: :contact_email.']],
-            ['Items and prices', ['Each page shows the item, its sizes, its colours and its price.', 'Prices are in Tunisian dinars, taxes included. The price that applies is the one shown when you place the order. An offer is valid as long as the item is shown and available.']],
+            ['Items and prices', ['Each page shows the item, its sizes, its colours and its price.', 'Prices are in Tunisian dinars, taxes included. The price that applies is the one shown when you place the order. An offer is valid as long as the item is shown and available.', 'A sale applies during the period shown on the item page. A promo code is entered in the cart, with one code per order.']],
             ['Ordering', ['You add items to your cart, choose delivery or store pickup, then enter your details. You see the summary and the total, and you can change everything before placing the order.', 'We then call you to confirm the order. The contract is concluded at that confirmation.', 'A tracking page shows the details and status of the order. You can also ask for a document covering the sale within 10 days of its conclusion.']],
             ['Paying', ['You pay in cash, on delivery or at store pickup. The site does not take card payments.']],
             ['Receiving', ['Delivery cost: :fee. Delivery time: :delivery_delay, starting from the confirmation. Store pickup is free.', 'If an item is no longer available, we tell you at least 24 hours before the planned delivery and refund anything you have already paid.']],

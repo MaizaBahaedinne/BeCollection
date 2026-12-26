@@ -55,8 +55,14 @@ class ProductVariant extends Model
         return $this->hasMany(StockMovement::class);
     }
 
-    public function finalPrice(): int
+    public function listPrice(): int
     {
         return $this->price ?? $this->product->price;
+    }
+
+    /** Ce que le client paie, promotion comprise. */
+    public function finalPrice(): int
+    {
+        return $this->product->reduced($this->listPrice());
     }
 }

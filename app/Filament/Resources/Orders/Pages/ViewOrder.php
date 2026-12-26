@@ -63,6 +63,8 @@ class ViewOrder extends ViewRecord
                 TextEntry::make('status')->label('État')->badge(),
                 TextEntry::make('fulfilment')->label('Mode'),
                 TextEntry::make('subtotal')->label('Articles')->formatStateUsing(fn (int $state) => Money::format($state)),
+                TextEntry::make('promo_code')->label('Code promo')->visible(fn (Order $record) => $record->promo_code !== null)
+                    ->formatStateUsing(fn (string $state, Order $record) => $record->discount ? "$state, remise de ".Money::format($record->discount) : "$state, livraison gratuite"),
                 TextEntry::make('shipping_fee')->label('Livraison')->formatStateUsing(fn (int $state) => Money::format($state)),
                 TextEntry::make('total')->label('À encaisser')->weight('bold')->formatStateUsing(fn (int $state) => Money::format($state)),
             ]),

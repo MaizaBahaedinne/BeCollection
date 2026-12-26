@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Mockup;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\Promotions;
 use App\Services\Site;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -55,6 +56,9 @@ class PageController extends Controller
         }
         if (Product::published()->whereHas('category', fn ($q) => $q->where('is_accessory', true))->exists()) {
             $pages[] = ['department', ['department' => 'accessoires']];
+        }
+        if (app(Promotions::class)->any()) {
+            $pages[] = ['promotions', []];
         }
         foreach (Category::where('is_active', true)->whereHas('products', fn ($q) => $q->published())->pluck('slug') as $slug) {
             $pages[] = ['category', ['slug' => $slug]];

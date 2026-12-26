@@ -1,9 +1,15 @@
-@php($money = fn ($x) => App\Support\Money::format($x))
-<x-site.layout :title="__('site.checkout')" :index="false" :track="[App\Support\Track::event('begin_checkout', $subtotal, $items->map(fn ($i) => App\Support\Track::item($i->variant->product_id, $i->variant->product->t('name', 'fr'), $i->variant->finalPrice(), $i->quantity))->values()->all())]">
+@php
+    $money = fn ($x) => App\Support\Money::format($x);
+    ['subtotal' => $subtotal, 'discount' => $discount, 'fee' => $fee, 'code' => $code] = (array) $totals;
+    $goods = $subtotal - $discount;
+@endphp
+<x-site.layout :title="__('site.checkout')" :index="false" :track="[App\Support\Track::event('begin_checkout', $goods, $items->map(fn ($i) => App\Support\Track::item($i->variant->product_id, $i->variant->product->t('name', 'fr'), $i->variant->finalPrice(), $i->quantity))->values()->all())]">
 <section class="checkout page">
 <form method="post" action="{{ route('checkout.store') }}" novalidate>
 @csrf
+<input type="hidden" name="shown[delivery]" value="{{ $goods + $fee }}"><input type="hidden" name="shown[pickup]" value="{{ $goods }}">
 <h1>{{ __('site.checkout') }}</h1>
+@if ($totals->error && ! $errors->has('order'))<p class="error" role="alert">{{ $totals->error }}</p>@endif
 @error('order')<p class="error" role="alert">{{ $message }}</p>@enderror
 <fieldset class="mode">
 <legend>{{ __('site.mode') }}</legend>
@@ -30,9 +36,11 @@
 <h2>{{ __('site.summary') }}</h2>
 <ul class="lines">@foreach ($items as $item)<li><div class="what"><x-site.line :variant="$item->variant" /><span>{{ __('site.quantity') }} : {{ $item->quantity }}</span></div><bdi>{{ $money($item->total) }}</bdi></li>@endforeach</ul>
 <p class="sum"><span>{{ __('site.subtotal') }}</span><bdi>{{ $money($subtotal) }}</bdi></p>
+@if ($discount)<p class="sum"><span>{{ __('promo.discount', ['code' => $code->code]) }}</span><bdi>{{ App\Support\Money::minus($discount) }}</bdi></p>@endif
 <p class="sum"><span>{{ __('site.shipping') }}</span><bdi class="if-delivery">{{ $fee ? $money($fee) : __('site.free') }}</bdi><bdi class="if-pickup">{{ __('site.free') }}</bdi></p>
-<p class="sum total if-delivery"><span>{{ __('site.total_delivery') }}</span><bdi>{{ $money($subtotal + $fee) }}</bdi></p>
-<p class="sum total if-pickup"><span>{{ __('site.total_pickup') }}</span><bdi>{{ $money($subtotal) }}</bdi></p>
+@if ($code && ! $discount)<p class="if-delivery" style="margin-bottom:16px">{{ __('promo.free_shipping', ['code' => $code->code]) }}</p>@endif
+<p class="sum total if-delivery"><span>{{ __('site.total_delivery') }}</span><bdi>{{ $money($goods + $fee) }}</bdi></p>
+<p class="sum total if-pickup"><span>{{ __('site.total_pickup') }}</span><bdi>{{ $money($goods) }}</bdi></p>
 </aside>
 </section>
 </x-site.layout>

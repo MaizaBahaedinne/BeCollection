@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\Promotions;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class ShopController extends Controller
@@ -29,6 +31,15 @@ class ShopController extends Controller
             : $this->products()->whereJsonContains('audiences', Audience::from($department)->value);
 
         return $this->listing($products, __("site.audiences.$department"));
+    }
+
+    public function promotions(Promotions $promotions): View|RedirectResponse
+    {
+        if (! $promotions->any()) {
+            return redirect()->route('catalog');
+        }
+
+        return $this->listing($promotions->limit($this->products()), __('promo.title'));
     }
 
     public function category(string $slug): View

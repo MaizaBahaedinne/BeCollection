@@ -52,6 +52,7 @@ class ShopMailer
                 array_filter([
                     __('site.order_number') => $order->number,
                     __('site.pickup_at') => $store ? collect([$store->name, $store->address, $store->city])->filter()->join(', ') : null,
+                    __('promo.discount', ['code' => $order->promo_code]) => $order->discount ? Money::minus($order->discount) : null,
                     __('site.shipping') => $order->fulfilment === Fulfilment::Delivery ? ($order->shipping_fee ? Money::format($order->shipping_fee) : __('site.free')) : null,
                     __($order->status === OrderStatus::Cancelled ? 'site.total' : 'site.to_pay') => Money::format($order->total),
                 ]),
@@ -96,6 +97,7 @@ class ShopMailer
                 'Téléphone' => $order->phone,
                 'Réception' => $order->fulfilment === Fulfilment::Pickup ? "Retrait : {$order->pickupStore?->name}" : 'Livraison : '.collect([$order->address, $order->city, $order->governorate])->filter()->join(', '),
                 'Note' => $order->note,
+                'Code promo' => $order->promo_code ? $order->promo_code.($order->discount ? ' (-'.Money::format($order->discount).')' : ' (livraison gratuite)') : null,
                 'Total' => Money::format($order->total),
             ]),
             $order->items()->with('store')->get()->map(fn (OrderItem $item) => [

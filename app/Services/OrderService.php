@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Enums\Fulfilment;
 use App\Enums\OrderStatus;
+use App\Enums\PromoCodeType;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Models\PromoCode;
 use App\Models\Setting;
 use App\Models\StockLevel;
 use App\Models\Store;
@@ -22,8 +24,9 @@ class OrderService
      *
      * @param  array<string, mixed>  $customer  Coordonnées déjà validées
      * @param  array<int, int>  $lines  Identifiant de déclinaison => quantité
+     * @param  int|null  $expected  Total que le client avait sous les yeux
      */
-    public function place(array $customer, Fulfilment $fulfilment, array $lines, ?Store $pickupStore = null): Order
+    public function place(array $customer, Fulfilment $fulfilment, array $lines, ?Store $pickupStore = null, ?string $code = null, ?int $expected = null): Order
     {
         if ($lines === [] || min($lines) < 1) {
             $this->fail(__('site.errors.cart'));
@@ -32,7 +35,7 @@ class OrderService
             $this->fail(__('site.errors.pickup'));
         }
 
-        return DB::transaction(function () use ($customer, $fulfilment, $lines, $pickupStore) {
+        return DB::transaction(function () use ($customer, $fulfilment, $lines, $pickupStore, $code, $expected) {
             $variants = ProductVariant::with(['product', 'color'])->findMany(array_keys($lines))->keyBy('id');
             foreach (array_keys($lines) as $id) {
                 if (! $variants->get($id)?->is_active || ! $variants[$id]->product->is_published) {
@@ -45,8 +48,21 @@ class OrderService
                 : Store::where(['is_active' => true, 'ships_online' => true])->orderBy('position')->orderBy('id')->get();
             $allocation = $this->allocate($stores, $lines, $variants);
 
-            $subtotal = collect($lines)->map(fn (int $quantity, int $id) => $variants[$id]->finalPrice() * $quantity)->sum();
+            $items = collect($lines)->map(fn (int $quantity, int $id) => (object) ['variant' => $variants[$id], 'total' => $variants[$id]->finalPrice() * $quantity]);
+            $subtotal = (int) $items->sum('total');
             $fee = $fulfilment === Fulfilment::Delivery ? (int) Setting::get('shipping_fee', '0') : 0;
+
+            $promo = $code ? $this->promo($code, $items, $subtotal, $customer['phone'] ?? '') : null;
+            $discount = $promo?->discount(Cart::eligible($promo, $items)) ?? 0;
+            if ($promo?->type === PromoCodeType::Shipping) {
+                // Un retrait en magasin ne consomme pas un code de livraison gratuite.
+                $promo = $fee ? $promo : null;
+                $fee = 0;
+            }
+            $total = $subtotal - $discount + $fee;
+            if ($expected !== null && $expected !== $total) {
+                $this->fail(__('promo.changed'));
+            }
 
             $order = Order::create([
                 ...collect($customer)->only(['customer_name', 'phone', 'email', 'governorate', 'city', 'address', 'note'])->all(),
@@ -55,9 +71,12 @@ class OrderService
                 'fulfilment' => $fulfilment,
                 'pickup_store_id' => $fulfilment === Fulfilment::Pickup ? $pickupStore->id : null,
                 'locale' => app()->getLocale(),
+                'promo_code_id' => $promo?->id,
+                'promo_code' => $promo?->code,
                 'subtotal' => $subtotal,
+                'discount' => $discount,
                 'shipping_fee' => $fee,
-                'total' => $subtotal + $fee,
+                'total' => $total,
             ]);
             $order->update(['number' => sprintf('BC-%06d', $order->id)]);
 
@@ -79,6 +98,18 @@ class OrderService
 
             return $order;
         }, 3);
+    }
+
+    private function promo(string $code, Collection $items, int $subtotal, string $phone): PromoCode
+    {
+        // Verrou : deux commandes simultanées ne prennent pas la dernière utilisation.
+        $promo = PromoCode::where('code', $code)->lockForUpdate()->first();
+        $problem = $promo ? $promo->problem($subtotal, Cart::eligible($promo, $items), $phone) : __('promo.errors.unknown');
+        if ($problem) {
+            throw ValidationException::withMessages(['order' => $problem, 'code' => $problem]);
+        }
+
+        return $promo;
     }
 
     public function advance(Order $order, OrderStatus $to): void

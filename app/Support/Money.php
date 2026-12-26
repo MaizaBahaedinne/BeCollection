@@ -12,4 +12,12 @@ class Money
             default => number_format($millimes / 1000, 3, ',', "\u{202F}").' DT',
         };
     }
+
+    /** Montant retiré. En arabe, le signe reste collé au nombre. */
+    public static function minus(int $millimes): string
+    {
+        return app()->getLocale() === 'ar'
+            ? "\u{2066}-".number_format($millimes / 1000, 3, ',', '.')."\u{2069} د.ت"
+            : '-'.self::format($millimes);
+    }
 }

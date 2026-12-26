@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\PromoCode;
 use App\Services\Cart;
 use App\Support\Track;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,26 @@ class CartController extends Controller
     {
         $items = $this->cart->items();
 
-        return view('site.cart', ['items' => $items, 'subtotal' => $items->sum('total')]);
+        return view('site.cart', [
+            'items' => $items,
+            'totals' => $this->cart->totals($items),
+            // Le champ n'apparaît que s'il existe un code à utiliser.
+            'codes' => PromoCode::where('is_active', true)->get()->contains->isRunning(),
+        ]);
+    }
+
+    public function code(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['code' => 'nullable|string|max:40'], ['code.*' => __('promo.errors.unknown')]);
+        $this->cart->setCode(PromoCode::clean($data['code'] ?? null) ?: null);
+        $totals = $this->cart->totals($this->cart->items());
+        $back = redirect()->route('cart');
+
+        return match (true) {
+            $totals->error !== null => $back->withErrors(['code' => $totals->error])->withInput(),
+            $totals->code !== null => $back->with('message', __('promo.applied', ['code' => $totals->code->code])),
+            default => $back,
+        };
     }
 
     public function add(Request $request): RedirectResponse

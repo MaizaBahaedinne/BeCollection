@@ -273,3 +273,19 @@ footer li,.foot p{margin-bottom:8px}
 .consent[hidden]{display:none}
 .consent p{max-width:70ch}
 .consent div{display:flex;gap:8px}
+
+/* Promotions */
+s{font-weight:400;color:#595959}
+mark{background:#000;color:#fff;font-weight:600;font-size:14px;padding:2px 8px;white-space:nowrap}
+.grid>a .deal,.strip>a .deal{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.grid>a .deal{padding-inline:16px}
+.grid>a:nth-child(n) .deal bdi{display:inline;padding:0}
+.price{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.price s{font-size:18px}
+.price:has(+.until){margin-bottom:8px}
+.until{margin-bottom:24px}
+.promo{margin-bottom:24px}
+.promo summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.promo form{display:flex;gap:8px;margin-top:8px}
+.promo input{flex:1;min-width:0;max-width:280px;text-transform:uppercase;border:2px solid #000;padding:10px 16px}
+@media(max-width:800px){.grid>a .deal{padding-inline:8px}}

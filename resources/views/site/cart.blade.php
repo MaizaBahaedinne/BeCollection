@@ -20,7 +20,22 @@
 </li>
 @endforeach
 </ul>
-<p class="sum"><span>{{ __('site.subtotal') }}</span><bdi>{{ App\Support\Money::format($subtotal) }}</bdi></p>
+<p class="sum"><span>{{ __('site.subtotal') }}</span><bdi>{{ App\Support\Money::format($totals->subtotal) }}</bdi></p>
+@if ($totals->error)<p class="error" role="alert">{{ $totals->error }}</p>@endif
+@if ($totals->code)
+@if ($totals->discount)
+<p class="sum"><span>{{ __('promo.discount', ['code' => $totals->code->code]) }}</span><bdi>{{ App\Support\Money::minus($totals->discount) }}</bdi></p>
+<p class="sum total"><span>{{ __('site.total') }}</span><bdi>{{ App\Support\Money::format($totals->subtotal - $totals->discount) }}</bdi></p>
+@else
+<p>{{ __('promo.free_shipping', ['code' => $totals->code->code]) }}</p>
+@endif
+<form method="post" action="{{ route('cart.code') }}" style="margin-bottom:24px">@csrf<button class="link">{{ __('promo.remove') }}</button></form>
+@elseif ($codes)
+<details class="promo" @if (old('code')) open @endif>
+<summary>{{ __('promo.have') }}</summary>
+<form method="post" action="{{ route('cart.code') }}">@csrf<label class="sr" for="code">{{ __('promo.code') }}</label><input id="code" name="code" value="{{ old('code') }}" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr"><button class="btn alt">{{ __('promo.apply') }}</button></form>
+</details>
+@endif
 <a class="btn" href="{{ route('checkout') }}">{{ __('site.checkout') }}</a>
 @endif
 </section>

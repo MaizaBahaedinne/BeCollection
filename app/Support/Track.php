@@ -17,10 +17,10 @@ class Track
     public static function purchase(Order $order): array
     {
         $order->loadMissing('items.variant');
-        [$name, $data] = self::event('purchase', $order->subtotal, $order->items
+        [$name, $data] = self::event('purchase', $order->subtotal - $order->discount, $order->items
             ->map(fn ($item) => self::item($item->variant->product_id, $item->product_name, $item->unit_price, $item->quantity))->all());
 
-        return [$name, [...$data, 'transaction_id' => $order->number, 'shipping' => $order->shipping_fee / 1000]];
+        return [$name, [...$data, 'transaction_id' => $order->number, 'shipping' => $order->shipping_fee / 1000, ...($order->promo_code ? ['coupon' => $order->promo_code] : [])]];
     }
 
     /** @param array<int, array<string, mixed>> $items */

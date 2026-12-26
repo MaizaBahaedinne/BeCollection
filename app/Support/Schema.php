@@ -36,7 +36,7 @@ class Schema
     public static function product(Product $product, Collection $available, Site $site): array
     {
         $url = route('product', ['slug' => $product->slug]);
-        $prices = $product->variants->map(fn ($variant) => $variant->price ?? $product->price)->whenEmpty(fn ($list) => $list->push($product->price));
+        $prices = $product->variants->map(fn ($variant) => $product->reduced($variant->price))->whenEmpty(fn ($list) => $list->push($product->reduced()));
         $offer = [
             'priceCurrency' => 'TND',
             'availability' => 'https://schema.org/'.($available->contains(true) ? 'InStock' : 'OutOfStock'),
@@ -47,6 +47,9 @@ class Schema
         $offer += $prices->min() === $prices->max()
             ? ['@type' => 'Offer', 'price' => $prices->min() / 1000]
             : ['@type' => 'AggregateOffer', 'lowPrice' => $prices->min() / 1000, 'highPrice' => $prices->max() / 1000, 'offerCount' => $prices->count()];
+        if ($promotion = $product->promotion()) {
+            $offer['priceValidUntil'] = $promotion->ends_at->toDateString();
+        }
         if ($site->legalPublished()) {
             $offer['hasMerchantReturnPolicy'] = [
                 '@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'TN', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',

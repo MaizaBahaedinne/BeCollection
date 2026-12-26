@@ -25,6 +25,7 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware([SetLocal
     Route::get('/article/{slug}', [ShopController::class, 'product'])->name('product');
     Route::get('/magasins', [ShopController::class, 'stores'])->name('stores');
 
+    Route::get('/promotions', [ShopController::class, 'promotions'])->name('promotions');
     Route::get('/questions', [PageController::class, 'faq'])->name('faq');
     Route::get('/infos/{page}', [PageController::class, 'legal'])->whereIn('page', PageController::LEGAL)->name('page');
 
@@ -59,6 +60,7 @@ Route::prefix('{locale}')->where(['locale' => 'fr|ar|en'])->middleware([SetLocal
 
     Route::get('/panier', [CartController::class, 'show'])->name('cart');
     Route::post('/panier', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/panier/code', [CartController::class, 'code'])->middleware('throttle:15,1,promo-code')->name('cart.code');
     Route::post('/panier/{variant}', [CartController::class, 'update'])->whereNumber('variant')->name('cart.update');
 
     Route::get('/commande', [CheckoutController::class, 'show'])->name('checkout');

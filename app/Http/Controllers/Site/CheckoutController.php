@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Site;
 use App\Enums\Fulfilment;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Setting;
 use App\Models\Store;
 use App\Services\Cart;
 use App\Services\CustomerAuth;
@@ -18,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -35,8 +35,7 @@ class CheckoutController extends Controller
 
         return view('site.checkout', [
             'items' => $items,
-            'subtotal' => $items->sum('total'),
-            'fee' => (int) Setting::get('shipping_fee', '0'),
+            'totals' => $this->cart->totals($items),
             'stores' => $this->cart->pickupStores(),
             'governorates' => self::GOVERNORATES,
             'customer' => $this->auth->user(),
@@ -57,6 +56,8 @@ class CheckoutController extends Controller
             'city' => 'nullable|required_if:fulfilment,delivery|string|max:255',
             'address' => 'nullable|required_if:fulfilment,delivery|string|max:255',
             'note' => 'nullable|string|max:1000',
+            'shown' => 'nullable|array',
+            'shown.*' => 'nullable|integer',
         ], [
             'required' => __('site.errors.required'),
             'required_if' => __('site.errors.required'),
@@ -68,7 +69,18 @@ class CheckoutController extends Controller
         if ($mode === Fulfilment::Pickup) {
             unset($data['governorate'], $data['city'], $data['address']);
         }
-        $order = $orders->place($data, $mode, $this->cart->lines(), $mode === Fulfilment::Pickup ? Store::find($data['pickup_store_id']) : null);
+        try {
+            $order = $orders->place(
+                $data, $mode, $this->cart->lines(), $mode === Fulfilment::Pickup ? Store::find($data['pickup_store_id']) : null,
+                $this->cart->code(), isset($data['shown'][$mode->value]) ? (int) $data['shown'][$mode->value] : null,
+            );
+        } catch (ValidationException $e) {
+            // Code refusé : il est retiré, et le client voit le vrai total avant de valider à nouveau.
+            if (isset($e->errors()['code'])) {
+                $this->cart->setCode(null);
+            }
+            throw $e;
+        }
         if ($customer = $this->auth->user()) {
             $order->update(['customer_id' => $customer->id]);
             // Première adresse connue : elle remplira la prochaine commande.
