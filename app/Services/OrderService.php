@@ -99,6 +99,7 @@ class OrderService
         }, 3);
 
         $order->refresh();
+        app(ShopMailer::class)->order($order);
     }
 
     /**

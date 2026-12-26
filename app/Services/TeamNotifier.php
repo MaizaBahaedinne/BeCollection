@@ -13,9 +13,11 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 
-/** Notifications de la cloche de l'admin. */
+/** Prévient l'équipe : cloche de l'admin et e-mail. */
 class TeamNotifier
 {
+    public function __construct(private ShopMailer $mailer) {}
+
     public function order(Order $order): void
     {
         // Les magasins qui préparent ou remettent la commande, et les administrateurs.
@@ -23,12 +25,19 @@ class TeamNotifier
         $users = User::where('role', Role::Admin)->orWhere(fn ($q) => $q->whereNotNull('role')->whereIn('store_id', $stores))->get();
         $total = number_format($order->total / 1000, 3, ',', ' ').' DT';
 
-        $this->send($users, "Nouvelle commande {$order->number}", "{$order->customer_name}, $total", Heroicon::OutlinedClipboardDocumentList, OrderResource::getUrl('view', ['record' => $order], panel: 'admin'));
+        $url = OrderResource::getUrl('view', ['record' => $order], panel: 'admin');
+
+        $this->send($users, "Nouvelle commande {$order->number}", "{$order->customer_name}, $total", Heroicon::OutlinedClipboardDocumentList, $url);
+        $this->mailer->teamOrder($users, $order, $url);
     }
 
     public function custom(CustomRequest $custom, string $title): void
     {
-        $this->send(User::where('role', Role::Admin)->get(), "$title {$custom->number}", "{$custom->customer_name}, {$custom->product_name}", Heroicon::OutlinedPaintBrush, CustomRequestResource::getUrl('view', ['record' => $custom], panel: 'admin'));
+        $users = User::where('role', Role::Admin)->get();
+        $url = CustomRequestResource::getUrl('view', ['record' => $custom], panel: 'admin');
+
+        $this->send($users, "$title {$custom->number}", "{$custom->customer_name}, {$custom->product_name}", Heroicon::OutlinedPaintBrush, $url);
+        $this->mailer->teamCustom($users, $custom, "$title {$custom->number}", $url);
     }
 
     /** @param Collection<int, User> $users */

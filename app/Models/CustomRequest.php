@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CustomStatus;
 use App\Enums\MockupShape;
 use App\Models\Concerns\HasMockup;
+use App\Services\ShopMailer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -44,6 +45,7 @@ class CustomRequest extends Model
             throw ValidationException::withMessages(['deposit' => 'L’acompte dépasse le prix.']);
         }
         $this->change([CustomStatus::New, CustomStatus::Quoted], ['status' => CustomStatus::Quoted, 'price' => $price, 'deposit' => $deposit, 'reply' => $reply]);
+        app(ShopMailer::class)->custom($this);
     }
 
     /** Le client répond au prix qu'il a sous les yeux, pas à un prix changé entre-temps. */
@@ -63,6 +65,7 @@ class CustomRequest extends Model
             throw ValidationException::withMessages(['status' => 'Notez d’abord l’acompte reçu.']);
         }
         $this->change([$this->status], ['status' => $to]);
+        app(ShopMailer::class)->custom($this);
     }
 
     public function markDepositPaid(): void

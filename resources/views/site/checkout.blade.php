@@ -16,7 +16,7 @@
 <h2>{{ __('site.details') }}</h2>
 <x-site.field name="customer_name" :value="$customer?->name" :label="__('site.name')" autocomplete="name" maxlength="255" />
 <x-site.field name="phone" :value="$customer?->phone" :label="__('site.phone')" type="tel" autocomplete="tel" :help="__('site.phone_help')" />
-<x-site.field name="email" :value="$customer?->email" :label="__('site.email')" type="email" autocomplete="email" />
+<x-site.field name="email" :value="$customer?->email" :label="__('site.email')" :help="App\Services\ShopMailer::ready() ? __('mail.help') : null" type="email" autocomplete="email" />
 <div class="if-delivery">
 <x-site.field name="governorate" :label="__('site.governorate')"><select id="governorate" name="governorate"><option value="">{{ __('site.choose_one') }}</option>@foreach ($governorates as $g)<option @selected(old('governorate', $customer?->governorate) === $g)>{{ $g }}</option>@endforeach</select></x-site.field>
 <x-site.field name="city" :value="$customer?->city" :label="__('site.city')" autocomplete="address-level2" />

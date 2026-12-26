@@ -10,6 +10,7 @@ use App\Models\Store;
 use App\Services\Cart;
 use App\Services\CustomerAuth;
 use App\Services\OrderService;
+use App\Services\ShopMailer;
 use App\Services\TeamNotifier;
 use App\Support\Phone;
 use App\Support\Track;
@@ -42,7 +43,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, OrderService $orders, TeamNotifier $team): RedirectResponse
+    public function store(Request $request, OrderService $orders, TeamNotifier $team, ShopMailer $mailer): RedirectResponse
     {
         $request->merge(['phone' => Phone::normalize($request->input('phone'))]);
 
@@ -77,6 +78,7 @@ class CheckoutController extends Controller
         }
         $this->cart->clear();
         $team->order($order);
+        $mailer->order($order);
 
         return redirect()->route('order', ['token' => $order->token])->with('track', [Track::purchase($order)]);
     }

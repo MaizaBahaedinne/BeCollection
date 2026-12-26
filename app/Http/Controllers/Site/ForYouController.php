@@ -9,6 +9,7 @@ use App\Models\CustomRequest;
 use App\Models\Mockup;
 use App\Models\Motif;
 use App\Services\CustomerAuth;
+use App\Services\ShopMailer;
 use App\Services\TeamNotifier;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
@@ -130,6 +131,7 @@ class ForYouController extends Controller
         });
 
         $this->team->custom($custom, 'Nouvelle demande');
+        app(ShopMailer::class)->custom($custom);
 
         session()->flash('track', [['generate_lead', []]]);
 

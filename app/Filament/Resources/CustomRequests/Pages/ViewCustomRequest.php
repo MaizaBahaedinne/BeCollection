@@ -6,6 +6,7 @@ use App\Enums\CustomStatus;
 use App\Filament\Resources\CustomRequests\CustomRequestResource;
 use App\Filament\Support\PriceInput;
 use App\Models\CustomRequest;
+use App\Services\ShopMailer;
 use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -40,7 +41,9 @@ class ViewCustomRequest extends ViewRecord
                 ->label(fn (CustomRequest $record) => $record->status === CustomStatus::New ? 'Fixer le prix' : 'Changer le prix')
                 ->visible(fn (CustomRequest $record) => in_array($record->status, [CustomStatus::New, CustomStatus::Quoted], true))
                 ->authorize('update')
-                ->modalDescription('Le client voit ce prix sur sa page de suivi. Le site n’envoie pas de message : prévenez-le avec le bouton WhatsApp ou par téléphone.')
+                ->modalDescription(fn (CustomRequest $record) => $record->email && ShopMailer::ready()
+                    ? "Le client voit ce prix sur sa page de suivi et reçoit un e-mail à {$record->email}."
+                    : 'Le client voit ce prix sur sa page de suivi. Aucun e-mail ne part : prévenez-le avec le bouton WhatsApp ou par téléphone.')
                 ->fillForm(fn (CustomRequest $record) => $record->only(['price', 'deposit', 'reply']))
                 ->schema([
                     PriceInput::make('price')->label('Prix total, livraison comprise')->minValue(0.001)->required(),

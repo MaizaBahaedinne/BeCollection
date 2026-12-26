@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Filament\Support\PriceInput;
 use App\Http\Controllers\Site\PageController;
 use App\Models\Setting;
+use App\Services\ShopMailer;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -19,7 +20,10 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Throwable;
 use UnitEnum;
 
 class ShopSettings extends Page
@@ -97,6 +101,27 @@ class ShopSettings extends Page
                 ->livewireSubmitHandler('save')
                 ->footer([Actions::make([Action::make('save')->label('Enregistrer')->submit('save')])]),
         ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('testMail')->label('Tester les e-mails')->color('gray')->action(function () {
+                $email = auth()->user()->email;
+                if (! ShopMailer::ready()) {
+                    Notification::make()->danger()->persistent()->title('La messagerie n’est pas réglée')->body('Remplissez les lignes MAIL_ du fichier .env sur le serveur.')->send();
+
+                    return;
+                }
+                try {
+                    Mail::raw('Les e-mails du site Be Collection fonctionnent.', fn ($message) => $message->to($email)->subject('Test des e-mails'));
+                    Notification::make()->success()->title('E-mail de test envoyé')->body('Regardez la boîte '.e($email).', et aussi le dossier des indésirables.')->send();
+                } catch (Throwable $e) {
+                    report($e);
+                    Notification::make()->danger()->persistent()->title('L’envoi a échoué')->body(e(Str::limit($e->getMessage(), 300)))->send();
+                }
+            }),
+        ];
     }
 
     public function save(): void
